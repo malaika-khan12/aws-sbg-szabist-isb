@@ -106,7 +106,7 @@
   width: clamp(208px, 26vw, 265px);
   min-height: 98px;
   overflow: hidden;
-  border: 1px solid #253147;
+  border: 1px solid #3b2a6b;
   border-radius: 12px;
   background: #170B33;
   color: #f4f7fc;
@@ -115,7 +115,7 @@
   display: grid;
   place-items: center;
   padding: 12px;
-  background: color-mix(in srgb, var(--sponsor-accent) 18%, #111827);
+  background: color-mix(in srgb, var(--sponsor-accent) 18%, #1b0f3b);
   color: var(--sponsor-accent);
   font-size: 1.65rem;
   font-weight: 700;
@@ -128,7 +128,7 @@
 .sponsor-ticker-mark img { width: 100%; height: 56px; object-fit: contain; }
 .sponsor-ticker-copy { display: grid; align-content: center; gap: 4px; padding: 12px; overflow-wrap: anywhere; }
 .sponsor-ticker-copy strong { font-size: .95rem; line-height: 1.25; }
-.sponsor-ticker-copy span { color: #a9b6cc; font-size: .82rem; line-height: 1.3; }
+.sponsor-ticker-copy span { color: #c9bfe8; font-size: .82rem; line-height: 1.3; }
 .theme-day .sponsor-ticker-tile { border-color: #ccd9e9; background: #fff; color: #1B0F3B; }
 .theme-day .sponsor-ticker-mark:not([data-logo="true"]) {
   background: color-mix(in srgb, var(--sponsor-accent) 22%, white);
@@ -204,9 +204,9 @@
 .immersive:not(.theme-day) .team-pills { border-color: rgba(255, 255, 255, .13); background: rgba(14,5,36, .62); box-shadow: 0 10px 30px -16px rgba(0, 0, 0, .8); }
 @media (prefers-reduced-motion: reduce) { .team-pill:active { transform: none; } }
 @media (min-width: 1024px) { .team-pills-rail { justify-content: space-between; } }
-.sponsor-ticker-tile[data-open="true"] { border-style: dashed; border-color: #34507a; }
+.sponsor-ticker-tile[data-open="true"] { border-style: dashed; border-color: #6d4fc4; }
 .sponsor-ticker-tile[data-open="true"] .sponsor-ticker-mark { font-size: 2rem; font-weight: 600; }
-.theme-day .sponsor-ticker-tile[data-open="true"] { border-color: #9fb6d6; }
+.theme-day .sponsor-ticker-tile[data-open="true"] { border-color: #a78bfa; }
 
 /* ---- Team on phones: each team is a sideways-swipe row of tall cards (tablet and up keep the grid) ---- */
 @media (max-width: 639.98px) {

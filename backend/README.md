@@ -51,5 +51,7 @@ If frontend and API are on different *sites*, use `COOKIE_SAMESITE=none` (HTTPS)
 ## Acceptance test mapping (spec §15)
 Login → `/auth/login` · events/poster/publish/edit → `/media/upload`, `/events` · open/close registration → `PATCH /events/:id/registration` · view/export → `/registrations`, `/registrations/export` · team/sponsor CRUD + logo → `/team`, `/sponsors` · WhatsApp link → `PUT /settings/community {whatsappUrl}` · recruitment open/close/applications → `/recruitment/*` · homepage/social → `PUT /settings/homepage|social` · messages → `/messages` · logout → `/auth/logout`.
 
-## Not yet included (next phases)
-Admin React app, public site integration, email notifications (confirmations / waitlist promotion), automated tests (needs a MongoDB instance — I could only syntax-check and load-test this in my sandbox, not run it against a live DB).
+## Also in the API
+- `POST /api/integrations/google-sheets/registrations`: receives Google Form responses from an Apps Script (see `../docs/GOOGLE_SHEET_SETUP.md`). Needs `GOOGLE_SHEETS_REGISTRATION_SECRET` and `GOOGLE_SHEETS_REGISTRATION_EVENT_ID`.
+- Team groups: President, Vice President & Executive, then Operations, Media, Events, Technical, Outreach (`config/constants.js`).
+- Emails (confirmations, tickets, password reset) need the `SMTP_*` settings; the WhatsApp invite in emails comes from `WHATSAPP_COMMUNITY_URL` and is left out when empty.

@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { useInView, useReducedMotion } from 'framer-motion';
 import { edgeColour, img, initials } from '../lib/format.js';
 
-const ACCENTS = ['#94C52B', '#FF805D', '#FFD24D', '#B6A0FF', '#56C1F5'];
+const ACCENTS = ['#A78BFA', '#FF9900', '#8B5CF6', '#C4B5FD', '#FDBA74'];
 const PIXELS_PER_SECOND = 46;
 
 export const SPONSOR_PREVIEW = import.meta.env.VITE_SPONSOR_PREVIEW === 'true' ? [

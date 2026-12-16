@@ -12,10 +12,11 @@ const router = Router();
 const digest = (value) => createHash('sha256').update(value).digest();
 const responseSchema = z.object({
   name: z.string().trim().max(120),
-  email: z.string().trim().max(200).transform((value) => value.toLowerCase()),
-  universityId: z.string().trim().max(40),
-  semester: z.string().trim().max(40),
-  phone: z.string().trim().max(40),
+  email: z.string().trim().max(200).default('').transform((value) => value.toLowerCase()),
+  universityId: z.string().trim().max(40).default(''),
+  semester: z.string().trim().max(40).default(''),
+  phone: z.string().trim().max(40).default(''),
+  department: z.string().trim().max(120).default(''),
   bringingLaptop: z.string().trim().max(40).optional(),
   submittedAt: z.string().datetime().transform((value) => new Date(value)),
 }).strict();

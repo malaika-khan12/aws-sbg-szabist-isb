@@ -7,7 +7,7 @@ import { useSite } from '../lib/site.jsx';
 import { edgeColour, fmtDate, img } from '../lib/format.js';
 import { Avatar, JoinButton, Notice, PageTop, Socials, TextField, WhatsAppJoinButton } from './shared.jsx';
 import { Button, ErrorState, Skeleton, Select } from '../components/ui.jsx';
-import SponsorTicker, { OPEN_SLOTS, SPONSOR_PREVIEW } from './SponsorTicker.jsx';
+import Partners from './Partners.jsx';
 import TeamPills, { teamSectionId } from './TeamPills.jsx';
 import TeamRow from './TeamRow.jsx';
 
@@ -199,140 +199,8 @@ export function Team() {
   );
 }
 
-export function SponsorsContent({ groupHeading: GroupHeading = 'h2', showDirectory = true, tickerAction }) {
-  const { data, loading, error } = useApi('/public/sponsors');
-  const [fills, setFills] = useState({}); // edge colour of each "fills its tile" logo
-  const SponsorHeading = GroupHeading === 'h3' ? 'h4' : 'h3';
-  const sponsors = data?.items || [];
-  const sample = sponsors.length === 0 && SPONSOR_PREVIEW.length > 0;
-
-  // One grid for everyone: no tiers (gold, silver...) on the website
-  const groups = sponsors.length ? { all: sponsors } : {};
-
-  return (
-    <>
-
-        {/* The strip is always shown: real sponsors when there are any, otherwise open partner spots. */}
-        {loading ? (
-          <Skeleton className="h-[134px] w-full" />
-        ) : (!sponsors.length && !sample) || error ? (
-          <SponsorTicker sponsors={OPEN_SLOTS} open action={(
-            <Link to="/contact" className="btn btn-primary btn-sm">Become a partner</Link>
-          )} />
-        ) : (
-
-          <>
-            {(!showDirectory || sample) && <SponsorTicker sponsors={sample ? SPONSOR_PREVIEW : sponsors} sample={sample} action={tickerAction} />}
-            {showDirectory && !sample && (
-              <div className="space-y-8 sm:space-y-10">
-
-            {Object.entries(groups).map(([cat, list]) => (
-
-              <section key={cat} className="w-full min-w-0">
-
-                {/* Responsive grid */}
-                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-
-                  {list.map((s) => (
-
-                    <article
-                      key={s._id}
-                      className="sp-card flex min-w-0 flex-col overflow-hidden rounded-2xl p-3"
-                    >
-
-                      {/* 1. LOGO AREA */}
-                      <div className={`flex h-40 w-full shrink-0 items-center justify-center overflow-hidden rounded-xl ${s.logoFill && s.logo?.url ? '' : 'sp-logo p-6'}`}
-                        style={s.logoFill && fills[s._id] ? { background: fills[s._id] } : undefined}>
-
-                        {s.logo?.url ? (
-                          <img
-                            src={img(s.logo.url, 400)}
-                            alt={`${s.name} logo`}
-                            loading="lazy"
-                            crossOrigin={s.logoFill ? 'anonymous' : undefined}
-                            onLoad={s.logoFill ? (e) => edgeColour(e.currentTarget, (c) => setFills((f) => ({ ...f, [s._id]: c }))) : undefined}
-                            className="!block !h-full !w-full object-contain"
-                          />
-                        ) : (
-                          <span className="break-words text-center font-display text-xl font-bold">
-                            {s.name}
-                          </span>
-                        )}
-
-                      </div>
-
-                      {/* 2. SPONSOR DETAILS */}
-                      <div className="min-w-0 flex-1 px-2 pt-4">
-
-                        <SponsorHeading className="break-words text-base font-bold text-ink">
-                          {s.name}
-                        </SponsorHeading>
-
-                        {s.description && (
-                          <p className="mt-1 break-words text-sm leading-6 text-ink-500">
-                            {s.description}
-                          </p>
-                        )}
-
-                      </div>
-
-                      {/* 3. WEBSITE LINK */}
-                      {s.website && (
-                        <div className="px-2 pb-2 pt-1">
-
-                          <a
-                            href={s.website}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="sp-link inline-flex items-center gap-1 text-sm font-medium"
-                          >
-                            {s.website.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')}
-                            <span aria-hidden>↗</span>
-                          </a>
-
-                        </div>
-                      )}
-
-                    </article>
-
-                  ))}
-
-                </div>
-
-              </section>
-
-            ))}
-
-              </div>
-            )}
-          </>
-
-        )}
-
-        {/* Become a sponsor */}
-        <div className="sp-cta mt-8 flex flex-col items-start justify-between gap-5 rounded-2xl p-6 sm:mt-10 sm:flex-row sm:items-center sm:p-7">
-
-          <div>
-            <p className="text-xl font-bold tracking-[-0.01em]">
-              Want to support our events?
-            </p>
-
-            <p className="cl-sub mt-1">
-              Tell us how you'd like to get involved.
-            </p>
-          </div>
-
-          <Link
-            to="/contact?type=sponsor"
-            className="cl-btn shrink-0"
-          >
-            Become a sponsor
-          </Link>
-
-        </div>
-
-    </>
-  );
+export function SponsorsContent({ showDirectory = true }) {
+  return <Partners compact={!showDirectory} />;
 }
 
 export function Sponsors() {
