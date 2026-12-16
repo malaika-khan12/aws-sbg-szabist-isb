@@ -47,12 +47,7 @@ export function TeamContent({ groupHeading: GroupHeading = 'h2', pillsInHeader =
 
             </div>
           ) : (
-            <div className="mb-6 w-fit max-w-full">
-              <Notice tone="amber">
-                <b>Recruitment is closed.</b>{' '}
-                Follow our community channels to hear when it reopens.
-              </Notice>
-            </div>
+            null
           )
         )}
 

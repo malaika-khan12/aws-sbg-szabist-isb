@@ -59,6 +59,10 @@ const toDate = (s) => { // 16/12/2026 22:53:38 (day first, Pakistan time)
   return m ? new Date(Date.UTC(+m[3], +m[2] - 1, +m[1], +m[4] - 5, +m[5], +(m[6] || 0))) : null;
 };
 
+// Public wording: a lead is just "Lead", everyone else "Core Team Member". Leads are listed first in their team.
+const isLead = (text) => /\blead\b/i.test(text || '');
+const wording = (text) => (isLead(text) ? 'Lead' : 'Core Team Member');
+
 const publishNew = () => process.env.TEAM_SYNC_AUTO_PUBLISH !== 'false';
 const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -71,14 +75,14 @@ export async function upsertTeamMember(d, submittedAt) {
   const existing = await TeamMember.findOne({ name: new RegExp(`^\\s*${escapeRe(d.name)}\\s*$`, 'i') });
   if (existing) {
     if (!submittedAt || submittedAt <= existing.updatedAt) return 'unchanged';
-    Object.assign(existing, { category, ...(d.designation && { designation: d.designation }), ...(d.bio && { bio: d.bio }), ...(links.linkedin && { linkedin: links.linkedin }), ...(links.github && { github: links.github }) });
+    Object.assign(existing, { category, designation: wording(d.designation), order: isLead(d.designation) ? 0 : (existing.order || 1), ...(d.bio && { bio: d.bio }), ...(links.linkedin && { linkedin: links.linkedin }), ...(links.github && { github: links.github }) });
     if (photoUrl) existing.photo = { url: photoUrl };
     await existing.save();
     return 'updated';
   }
   if (await RetiredSlug.exists({ slug: slugify(d.name) })) return 'deleted-earlier'; // an executive removed them: leave them out
   await TeamMember.create({
-    name: d.name, category, designation: d.designation || 'Core Team Member', bio: d.bio || '',
+    name: d.name, category, designation: wording(d.designation), order: isLead(d.designation) ? 0 : 1, bio: d.bio || '',
     linkedin: links.linkedin, github: links.github, ...(photoUrl && { photo: { url: photoUrl } }), active: publishNew(),
   });
   return 'created';
