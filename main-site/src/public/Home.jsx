@@ -52,38 +52,33 @@ function AboutFacts() {
 }
 
 /** Home page team teaser: the leadership and each team's lead, then a link to the full Team page. */
-const TEASER_SIZE = 12;
+const TEASER_SIZE = 10;
 function HomeTeam() {
   const { data, loading } = useApi('/public/team');
   const groups = data?.groups || [];
   const total = countPeople(groups);
   const teams = groups.filter((g) => !LEADERSHIP.includes(g.category)).length;
-  // Leadership, then every team's Lead, then Co-Leads from different teams (teams with no Lead first) to fill the rows
-  const teamGroups = groups.filter((g) => g.category !== 'leadership');
-  const isRole = (m, role) => (m.designation || '').trim().toLowerCase() === role;
-  const leads = teamGroups.flatMap((g) => g.members.filter((m) => isRole(m, 'lead')).slice(0, 1).map((m) => ({ m, team: g.label })));
-  const coLeads = teamGroups
-    .map((g) => ({ g, m: g.members.find((m) => isRole(m, 'co-lead')) }))
-    .filter((x) => x.m)
-    .sort((a, b) => Number(a.g.members.some((m) => isRole(m, 'lead'))) - Number(b.g.members.some((m) => isRole(m, 'lead'))))
-    .map(({ g, m }) => ({ m, team: g.label }));
-  const faces = [
-    ...(groups.find((g) => g.category === 'leadership')?.members || []).map((m) => ({ m, team: 'Leadership' })),
-    ...leads,
-    ...coLeads,
-  ].slice(0, TEASER_SIZE);
+  // Two people from each team, in the Team page's order (a lead comes first in their team): an even grid of 5 columns x 2 rows
+  const faces = groups
+    .filter((g) => !LEADERSHIP.includes(g.category))
+    .flatMap((g) => g.members.slice(0, 2).map((m) => ({ m, team: g.label })));
+  const order = [...faces.filter((_, i) => i % 2 === 0), ...faces.filter((_, i) => i % 2 === 1)].slice(0, TEASER_SIZE);
   if (loading) return <Skeleton className="h-64 w-full" />;
-  if (!faces.length) return null;
+  if (!order.length) return null;
   return (
     <>
-      <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-        {faces.map(({ m, team }, i) => (
-          <li key={m._id} className="h-full"><Reveal delay={(i % 4) * 0.06} className="h-full">
-            <Link to={`/user/${m.slug}`} className="team-teaser group flex h-full flex-col items-center rounded-xl border border-slate-200 bg-white p-4 text-center transition-colors hover:border-azure/50 sm:p-5">
-              <Avatar name={m.name} photo={m.photo} className="!h-20 !w-20 transition-transform duration-300 group-hover:scale-105 sm:!h-24 sm:!w-24" sizes="96px" />
-              <p className="mt-3 font-display text-[15px] font-semibold leading-snug text-ink group-hover:text-azure">{m.name}</p>
-              <p className="mt-0.5 text-xs font-semibold text-azure">{m.designation}</p>
-              <p className="mt-0.5 text-xs text-ink-500">{team}</p>
+      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
+        {order.map(({ m, team }, i) => (
+          <li key={m._id} className="h-full"><Reveal delay={(i % 5) * 0.06} className="h-full">
+            <Link to={`/user/${m.slug}`} className="team-teaser group flex h-full flex-col overflow-hidden rounded-xl border border-slate-200 bg-white transition-colors hover:border-azure/50">
+              <div className="aspect-square w-full overflow-hidden">
+                <Avatar name={m.name} photo={m.photo} className="!h-full !w-full !rounded-none object-cover object-top transition-transform duration-300 group-hover:scale-105" sizes="240px" />
+              </div>
+              <div className="flex flex-1 flex-col p-3 text-left">
+                <p className="font-display text-[15px] font-semibold leading-snug text-ink group-hover:text-azure">{m.name}</p>
+                <p className="mt-0.5 text-xs font-semibold text-azure">{m.designation}</p>
+                <p className="mt-0.5 text-xs text-ink-500">{team}</p>
+              </div>
             </Link>
           </Reveal></li>
         ))}

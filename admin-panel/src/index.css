@@ -296,7 +296,7 @@
 .logo-beam > img { filter: drop-shadow(0 0 2px rgba(167,139,250, .35)); }
 .logo-beam__ring {
   position: absolute; inset: -5%; z-index: -1; overflow: hidden; /* about 2px of beam shows around the badge */
-  -webkit-mask: url(/brand/mlsa-badge-176.webp) center / contain no-repeat; mask: url(/brand/mlsa-badge-176.webp) center / contain no-repeat;
+  -webkit-mask: url(/brand/chapter-badge.svg) center / contain no-repeat; mask: url(/brand/chapter-badge.svg) center / contain no-repeat;
 }
 .logo-beam__spin {
   position: absolute; inset: -60%;

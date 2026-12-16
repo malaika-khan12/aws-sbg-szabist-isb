@@ -213,7 +213,7 @@ div.row-group-start { border-top: 4px solid #CBD5E1 !important; }
 .unlock__mark img { display: block; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 10px 30px rgba(124, 58, 237, .35)); }
 /* The sheen is clipped to the badge's own shape */
 .unlock__sheen { position: absolute; inset: 0; pointer-events: none;
-  -webkit-mask: url('/brand/mlsa-badge-176.webp') center / contain no-repeat; mask: url('/brand/mlsa-badge-176.webp') center / contain no-repeat; }
+  -webkit-mask: url('/brand/chapter-badge.svg') center / contain no-repeat; mask: url('/brand/chapter-badge.svg') center / contain no-repeat; }
 .unlock__sheen::after { content: ''; position: absolute; inset: -20% auto -20% -60%; width: 45%;
   background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .55), transparent); transform: translateX(0) skewX(-12deg);
   animation: unlock-sheen .75s cubic-bezier(.65, 0, .35, 1) .25s forwards; }

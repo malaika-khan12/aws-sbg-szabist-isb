@@ -32,7 +32,7 @@ export function cardFrontSvg({ name, role, category, team = cardTeam(category) }
   const parts = [
     place(portraitArtwork(team, 'dark', 'front')),
     photo ? photoLayer(photo, [px, py, pw, ph], eighth ? 88 : 80, crop) : '',
-    text(name, g.name[0], g.name[1], nameSize, 700, eighth ? '#500012' : '#122137'),
+    text(name, g.name[0], g.name[1], nameSize, 700, '#1B0F3B'),
     text(team, teamAt[0], teamAt[1], teamSize, 700, p.text),
     role ? text(role, g.role[0], g.role[1] + (eighth ? 0 : 8), roleSize, 600, p.text) : '', // a little below the pill
   ];

@@ -7,11 +7,11 @@ import fontLatinExtUrl from './fonts/montserrat-latin-ext.woff2?url';
 export const FAMILY = 'AWS SBG Card Montserrat';
 export const FONT = `'${FAMILY}',Montserrat,Arial,sans-serif`;
 
-/** Our team groups -> the studio's eight team designs. President and VP & Executive share the AWS SBG SZABIST design. */
+/** Our team groups -> the five team names shown on a card. President and VP & Executive show the chapter name. */
 export const CARD_TEAMS = {
-  operations: 'Events & Operations',
-  media: 'Social Media',
-  events: 'Events & Operations',
+  operations: 'Operations',
+  media: 'Media',
+  events: 'Events',
   technical: 'Technical',
   outreach: 'Outreach',
   lead: 'AWS SBG SZABIST',

@@ -3,7 +3,7 @@
    that show Wide cards stay light. */
 import { paletteFor, iconSvg } from './art/team.js';
 import { wideLayoutSvg } from './art/wide-layout.js';
-import { shield, building } from './art/base-assets.js';
+import { chipMark } from './art/aws-art.js';
 import { eighthMedalIcon } from './art/eighth-icon.js';
 import { cardTeam, fitSize, frame, measure, photoLayer, place, text, wrap } from './common.js';
 
@@ -52,16 +52,16 @@ export function wideCardSvg({ name, role, category, linkedin, github, team = car
   const pillInk = eighth ? '#500012' : p.text;
   const parts = [place(wideLayoutSvg(p))];
 
-  // Header: shield, divider, "AWS Skill Builder / Student Ambassadors", campus
+  // Header: chip mark, divider, "AWS Student / Builder Group", campus
   const shieldH = 148 * 161 / 146;
   const top = 88;
   const mid = top + shieldH / 2;
-  parts.push(`<image href="${shield}" x="98" y="${top}" width="148" height="${shieldH.toFixed(2)}"/>`);
+  parts.push(chipMark(98, top, 148, p));
   parts.push(`<rect x="264" y="${(mid - 72).toFixed(2)}" width="4" height="144" rx="2" fill="${p.text}"/>`);
   const block = 34 * 1.1 * 2 + 12 + 35 * 1.1;
   const bt = mid - block / 2;
-  parts.push(text('AWS Skill Builder', 286, bt + 18.7, 34, 600, ink, '', 'start'));
-  parts.push(text('Student Ambassadors', 286, bt + 56.1, 34, 600, ink, '', 'start'));
+  parts.push(text('AWS Student', 286, bt + 18.7, 34, 600, ink, '', 'start'));
+  parts.push(text('Builder Group', 286, bt + 56.1, 34, 600, ink, '', 'start'));
   parts.push(text('SZABIST ISLAMABAD', 286, bt + 74.8 + 12 + 19.25, 35, 700, p.head, '', 'start'));
 
   // CORE TEAM, name (up to 2 lines), role (up to 2 lines)
@@ -80,8 +80,8 @@ export function wideCardSvg({ name, role, category, linkedin, github, team = car
   const x0 = 127;
   const cy = 656;
   const fill = eighth ? ['#fff0d2', '#ebc58f'] : [p.pillA, p.pillB];
-  parts.push(`<linearGradient id="mlsa-pill"><stop stop-color="${fill[0]}"/><stop offset="1" stop-color="${fill[1]}"/></linearGradient>`
-    + `<rect x="107.5" y="625.5" width="${pillW - 3}" height="61" rx="30.5" fill="url(#mlsa-pill)" stroke="${p.text}" stroke-width="3"/>`);
+  parts.push(`<linearGradient id="aws-pill"><stop stop-color="${fill[0]}"/><stop offset="1" stop-color="${fill[1]}"/></linearGradient>`
+    + `<rect x="107.5" y="625.5" width="${pillW - 3}" height="61" rx="30.5" fill="url(#aws-pill)" stroke="${p.text}" stroke-width="3"/>`);
   const sized = (svg, x, y, w, h) => svg.replace('<svg ', `<svg x="${x}" y="${y}" width="${w}" height="${h}" `);
   if (eighth) parts.push(sized(eighthMedalIcon().replace(/currentColor/g, pillInk), x0, cy - 28, 48, 56));
   else p.icon.forEach((ic, i) => parts.push(sized(iconSvg(ic, pillInk), x0 + i * 50, cy - 21, 42, 42)));
@@ -111,9 +111,6 @@ export function wideCardSvg({ name, role, category, linkedin, github, team = car
     });
   }
 
-  // Campus building line art
-  const bh = 375 * 133 / 335;
-  parts.push(`<svg x="600" y="756" width="375" height="${bh.toFixed(2)}" viewBox="0 0 335 133"><defs><mask id="mlsa-building"><image href="${building}" width="335" height="133"/></mask></defs><rect width="335" height="133" fill="${eighth ? p.text : '#ffffff'}" mask="url(#mlsa-building)"/></svg>`);
 
   return frame(WIDE_W, WIDE_H, 0, parts.join(''), `Membership card of ${name}`);
 }

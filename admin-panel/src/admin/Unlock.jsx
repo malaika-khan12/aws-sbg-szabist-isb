@@ -20,7 +20,7 @@ export default function Unlock({ name, onDone }) {
     <div className={`unlock ${reduce ? 'unlock--still' : ''}`} role="status" aria-live="polite">
       <div className="unlock__stage">
         <div className="unlock__mark" aria-hidden="true">
-          <img src="/brand/mlsa-badge-176.webp" alt="" width="172" height="176" decoding="sync" />
+          <img src="/brand/chapter-badge.svg" alt="" width="172" height="176" decoding="sync" />
           <span className="unlock__sheen" />
         </div>
         <div className="unlock__bar" aria-hidden="true"><span /></div>
