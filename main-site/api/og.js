@@ -3,7 +3,8 @@
  * vercel.json sends only those apps' bots here (by user agent); people still get the normal site straight from the CDN.
  * It returns the site's own index.html with the title, description and image of the event or member being shared.
  */
-const API = 'https://REPLACE-WITH-YOUR-API-URL/api';
+// Set API_URL (for example https://your-api.onrender.com/api) in the main site's Vercel environment variables.
+const API = process.env.API_URL || 'https://REPLACE-WITH-YOUR-API-URL/api';
 const SITE_NAME = 'AWS SBG SZABIST';
 const DEFAULT_DESCRIPTION = 'AWS Student Builder Group at SZABIST Islamabad: workshops, hackathons and a community of students building real skills in cloud, AI and software.';
 
