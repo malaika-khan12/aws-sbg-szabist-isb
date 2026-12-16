@@ -3,7 +3,6 @@ import { animate, motion, useInView, useMotionValue, useReducedMotion, useScroll
 import { cx } from '../lib/format.js';
 
 const EASE = [0.22, 1, 0.36, 1];
-const COLORS = ['#5B21B6', '#7C3AED', '#8B5CF6', '#FF9900'];
 
 /* ---------- scroll reveal ---------- */
 
@@ -195,31 +194,3 @@ export function Marquee({ children, className }) {
   );
 }
 
-/* ---------- first-visit splash: squares assemble into the AWS SBG mark, then the curtain lifts ---------- */
-const OFFS = [[-150, -150], [150, -150], [-150, 150], [150, 150]];
-export function Splash({ ready, onDone }) {
-  const [minDone, setMin] = useState(false);
-  useEffect(() => {
-    const a = setTimeout(() => setMin(true), 1700);
-    const b = setTimeout(onDone, 4200); // never block the site for long
-    document.body.style.overflow = 'hidden';
-    return () => { clearTimeout(a); clearTimeout(b); document.body.style.overflow = ''; };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  useEffect(() => { if (minDone && ready) onDone(); }, [minDone, ready]); // eslint-disable-line react-hooks/exhaustive-deps
-  return (
-    <motion.div className="fixed inset-0 z-[100] grid place-items-center bg-[#0E0524] grid-bg" initial={{ y: 0 }} exit={{ y: '-100%' }} transition={{ duration: 0.85, ease: [0.76, 0, 0.24, 1] }} role="status" aria-label="Loading">
-      <div className="flex flex-col items-center gap-6">
-        <div className="grid grid-cols-2 gap-1.5">
-          {COLORS.map((c, i) => (
-            <motion.i key={c} className="block h-14 w-14" style={{ background: c }}
-              initial={{ x: OFFS[i][0], y: OFFS[i][1], opacity: 0, rotate: i % 2 ? 120 : -120, scale: 0.2 }} animate={{ x: 0, y: 0, opacity: 1, rotate: 0, scale: 1 }}
-              transition={{ type: 'spring', stiffness: 110, damping: 13, delay: 0.1 + i * 0.12 }} />
-          ))}
-        </div>
-        <motion.p className="font-display text-2xl font-extrabold tracking-tight text-white" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.9, duration: 0.5 }}>AWS SBG SZABIST</motion.p>
-        <div className="h-0.5 w-40 overflow-hidden rounded bg-white/10"><motion.div className="h-full bg-signal" initial={{ x: '-100%' }} animate={{ x: '0%' }} transition={{ duration: 1.6, ease: 'easeInOut' }} /></div>
-      </div>
-    </motion.div>
-  );
-}

@@ -9,6 +9,7 @@ import { FxProvider } from './three/quality.jsx';
 import { ThemeProvider } from './three/theme.jsx';
 import './index.css';
 import './immersive.css';
+import './hero.css';
 
 // Always open at the top: no jumping back to an old scroll position on reload,
 // and no section anchor (#team, #sponsors...) carried in from a shared or bookmarked link.

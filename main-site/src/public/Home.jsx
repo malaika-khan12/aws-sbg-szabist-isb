@@ -11,6 +11,7 @@ import { ContactContent, SponsorsContent } from './Pages.jsx';
 import { introPlaying } from './Intro.jsx';
 import HomeEvents, { HOME_EVENTS_PAGE_SIZE } from './HomeEvents.jsx';
 import { HomeHero } from './HomeHero.jsx';
+import HomeTeams from './HomeTeams.jsx';
 
 // Someone with two roles (one entry per team) is still one person: count names, not entries
 const personKey = (m) => String(m.name || m._id).toLowerCase().replace(/\s+/g, ' ').trim();
@@ -119,7 +120,7 @@ export default function Home() {
 
   return (
     <>
-      <HomeHero s={s} hero={hero} loading={loading} delay={heroDelay} next={featuredFull} nextLoading={h.featuredEvent ? pinned.loading : upcoming.loading} past={past} cta={<Cta c={primary} cls="cl-btn" />} />
+      <HomeHero s={s} hero={hero} loading={loading} delay={heroDelay} next={featuredFull} nextLoading={h.featuredEvent ? pinned.loading : upcoming.loading} past={past} cta={<Cta c={primary} cls="aw-btn" />} />
 
       {h.stats?.length > 0 && (
         <div className="border-b border-slate-200 bg-white">
@@ -155,6 +156,10 @@ export default function Home() {
               <Icon className="h-7 w-7 text-azure transition-transform duration-300 group-hover:-translate-y-1 group-hover:rotate-6" aria-hidden /><h3 className="mt-3 font-display text-xl font-bold">{c.title}</h3><p className="mt-2 text-ink-500">{c.description}</p>
             </div></Tilt></Reveal>); })}
         </div>
+      </Section>
+
+      <Section id="teams" title="Five teams, one community" intro="Every event is built by students working across these teams.">
+        <HomeTeams />
       </Section>
 
       <HomeEvents upcoming={upcoming} past={past} highlights={(h.highlights || []).filter((event) => event?.slug)} />

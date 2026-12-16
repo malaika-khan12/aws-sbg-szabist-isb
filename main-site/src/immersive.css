@@ -131,67 +131,8 @@ body.immersive-bg.theme-day { background: #EAF3FD; }
 .immersive .mnav { background: #060b1a; }
 .immersive.theme-day .mnav { background: #fff; }
 
-/* ---------- Opening scene (see public/Intro.jsx) ----------
-   Only transform + opacity move, so everything runs on the GPU. */
-.intro {
-  --sq: 36px; --gap: 5px;
-  --intro-ease: cubic-bezier(0.7, 0, 0.2, 1);
-  --intro-open: 1100ms;
-  position: fixed; inset: 0; z-index: 200; overflow: hidden; contain: strict; cursor: pointer;
-}
-.intro.is-fast { --intro-open: 650ms; }
-.intro__gate {
-  position: absolute; width: calc(50% + 1px); height: calc(50% + 1px);
-  background: #0E0524;
-  transform: translate3d(0, 0, 0); backface-visibility: hidden; will-change: transform;
-  transition: transform var(--intro-open) var(--intro-ease);
-}
-.intro__gate--tl { left: 0; top: 0; }
-.intro__gate--tr { right: 0; top: 0; }
-.intro__gate--bl { left: 0; bottom: 0; }
-.intro__gate--br { right: 0; bottom: 0; }
-.intro.is-open .intro__gate--tl { transform: translate3d(-102%, -102%, 0); }
-.intro.is-open .intro__gate--tr { transform: translate3d(102%, -102%, 0); }
-.intro.is-open .intro__gate--bl { transform: translate3d(-102%, 102%, 0); }
-.intro.is-open .intro__gate--br { transform: translate3d(102%, 102%, 0); }
-.intro__sq {
-  position: absolute; display: block; width: var(--sq); height: var(--sq); border-radius: 3px;
-  opacity: 0; transform: scale(1); will-change: transform;
-  transition: transform var(--intro-open) var(--intro-ease);
-}
-.intro__gate--tl .intro__sq { right: calc(var(--gap) / 2 + 1px); bottom: calc(var(--gap) / 2 + 1px); transform-origin: 100% 100%; }
-.intro__gate--tr .intro__sq { left: calc(var(--gap) / 2 + 1px); bottom: calc(var(--gap) / 2 + 1px); transform-origin: 0 100%; }
-.intro__gate--bl .intro__sq { right: calc(var(--gap) / 2 + 1px); top: calc(var(--gap) / 2 + 1px); transform-origin: 100% 0; }
-.intro__gate--br .intro__sq { left: calc(var(--gap) / 2 + 1px); top: calc(var(--gap) / 2 + 1px); transform-origin: 0 0; }
-.intro.is-open .intro__sq { opacity: 1; transform: scale(1.5); }
-.intro__center { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; transition: opacity 300ms ease; }
-.intro__logo { display: grid; grid-template-columns: var(--sq) var(--sq); gap: var(--gap); opacity: 0; will-change: transform, opacity; }
-.intro__logo i { display: block; width: var(--sq); height: var(--sq); border-radius: 3px; transform: scale(0); }
-.intro__word {
-  position: absolute; top: calc(50% + 64px); left: 0; right: 0; text-align: center;
-  font-family: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif; font-weight: 800; font-size: 1rem; letter-spacing: 0.16em;
-  color: #F4F7FC; opacity: 0; will-change: transform, opacity;
-}
-.intro.is-logo .intro__logo { animation: introTurn 1050ms cubic-bezier(0.22, 1, 0.36, 1) both; }
-.intro.is-logo .intro__logo i { animation: introPop 650ms cubic-bezier(0.34, 1.4, 0.64, 1) both; animation-delay: calc(var(--i) * 70ms); }
-.intro.is-logo .intro__word { animation: introWord 800ms cubic-bezier(0.22, 1, 0.36, 1) 320ms both; }
-.intro.is-open .intro__logo { visibility: hidden; }
-.intro.is-open .intro__logo i { transform: none; }
-.intro.is-open .intro__word { opacity: 1; }
-.intro.is-open .intro__center { opacity: 0; }
-/* Reduced motion: the same scene as a plain fade. Nothing moves or scales; !important beats the global reduce-motion reset. */
-.intro.is-calm .intro__gate, .intro.is-calm .intro__sq, .intro.is-calm .intro__logo, .intro.is-calm .intro__logo i, .intro.is-calm .intro__word { transform: none !important; }
-.intro.is-calm .intro__sq { display: none; }
-.intro.is-calm.is-logo .intro__logo, .intro.is-calm.is-logo .intro__word { animation: introFade 450ms ease both !important; }
-.intro.is-calm.is-logo .intro__logo i { animation: none !important; }
-.intro.is-calm.is-open .intro__logo { visibility: visible; opacity: 1; }
-.intro.is-calm.is-open .intro__center, .intro.is-calm.is-open .intro__gate { opacity: 0; transition: opacity 500ms ease !important; }
-@keyframes introFade { from { opacity: 0; } to { opacity: 1; } }
-@keyframes introTurn { from { opacity: 0; transform: rotate(-90deg) scale(0.8); } to { opacity: 1; transform: none; } }
-@keyframes introPop { from { transform: scale(0); } to { transform: scale(1); } }
-@keyframes introWord { from { opacity: 0; transform: translate3d(0, 10px, 0); } to { opacity: 1; transform: none; } }
 
-/* Readability: Manrope at 400 renders thin on the dark scene, so body copy uses 500; a soft shadow lifts text that sits over the 3D background. */
+/* Readability: DM Sans at 400 renders thin on the dark background, so body copy uses 500; a soft shadow lifts text that sits over the background. */
 .immersive :where(p, li, dd, label):not([class*="font-"]) { font-weight: 500; }
 .immersive:not(.theme-day) main p:not(.ticket *, .bg-white *) { text-shadow: 0 1px 10px rgba(3, 8, 20, .55); }
 .immersive:not(.theme-day) main :is(.bg-white, .card):not(section, .ticket) { background-color: rgba(10, 17, 36, .72); }

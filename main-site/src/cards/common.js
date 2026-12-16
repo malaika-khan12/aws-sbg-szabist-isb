@@ -9,13 +9,11 @@ export const FONT = `'${FAMILY}',Montserrat,Arial,sans-serif`;
 
 /** Our team groups -> the studio's eight team designs. President and VP & Executive share the AWS SBG SZABIST design. */
 export const CARD_TEAMS = {
+  operations: 'Events & Operations',
+  media: 'Social Media',
+  events: 'Events & Operations',
   technical: 'Technical',
   outreach: 'Outreach',
-  event_management: 'Events & Operations',
-  marketing: 'Marketing',
-  social_media: 'Social Media',
-  sponsorship: 'Sponsorship',
-  creative: 'Design & Content',
   lead: 'AWS SBG SZABIST',
   vice_president: 'AWS SBG SZABIST',
 };

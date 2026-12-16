@@ -1,8 +1,7 @@
 export const LEADERSHIP_CATEGORIES = ['lead', 'vice_president'];
 
 const OTHER_TEAMS = [
-  ['technical', 'Technical'], ['event_management', 'Events & Operations'], ['social_media', 'Social Media'],
-  ['outreach', 'Outreach'], ['creative', 'Graphic Design & Content'], ['marketing', 'Marketing'], ['sponsorship', 'Sponsorship'],
+  ['operations', 'Operations'], ['media', 'Media'], ['events', 'Events'], ['technical', 'Technical'], ['outreach', 'Outreach'],
 ];
 
 export const TEAM_GROUPS = [['leadership', 'Leadership'], ...OTHER_TEAMS];

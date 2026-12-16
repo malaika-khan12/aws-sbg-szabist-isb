@@ -1,36 +1,87 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion, useReducedMotion } from 'framer-motion';
-import { ArrowRight, CalendarPlus, Facebook, Instagram, Linkedin, MapPin } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { ArrowRight, CalendarPlus, Cloud, Database, Facebook, Instagram, Linkedin, MapPin, Server, Zap } from 'lucide-react';
 import { eventTimes, googleCalendarUrl } from '../lib/format.js';
-import { CHAPTER_WHATSAPP_INVITE, LimitedSeatsBadge, Mark, MicrosoftMark, publicEventDescription, WhatsAppIcon } from './shared.jsx';
+import { CHAPTER_WHATSAPP_INVITE, LimitedSeatsBadge, Mark, WhatsAppIcon } from './shared.jsx';
 import { Skeleton } from '../components/ui.jsx';
 
-/* Home hero: a short heading, one button, the community link and socials, then the next-event ticket in frosted glass. */
+/* Home hero: a headline with a changing word, one button, and a live terminal window.
+   Underneath, a wide bar shows the next event (or the latest one, or "being planned"). */
 
 const ease = [0.22, 1, 0.36, 1];
 const invite = (s) => s.communityUrl || CHAPTER_WHATSAPP_INVITE;
+const WORDS = ['together.', 'with AI.', 'at scale.', 'from campus.'];
 const day = (d) => new Date(d).toLocaleDateString('en-GB', { day: '2-digit', timeZone: 'Asia/Karachi' });
 const mon = (d) => new Date(d).toLocaleDateString('en-GB', { month: 'short', timeZone: 'Asia/Karachi' });
-const yr = (d) => new Date(d).toLocaleDateString('en-GB', { year: 'numeric', timeZone: 'Asia/Karachi' });
-
-/** "14:00" -> "2:00 PM" */
 const clock12 = (t) => { const m = /^(\d{1,2}):(\d{2})$/.exec(t || ''); if (!m) return t; const h = Number(m[1]); return `${((h + 11) % 12) + 1}:${m[2]} ${h < 12 ? 'AM' : 'PM'}`; };
 
-function Field({ label, children }) {
-  return <div className="min-w-0"><p className="cl-tlabel text-xs font-medium">{label}</p><div className="mt-1 text-[15px] font-semibold leading-snug">{children}</div></div>;
+/** The word after "Build on the cloud," changes every few seconds */
+function RotatingWord() {
+  const reduce = useReducedMotion();
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    if (reduce) return undefined;
+    const id = setInterval(() => setI((n) => (n + 1) % WORDS.length), 2600);
+    return () => clearInterval(id);
+  }, [reduce]);
+  return (
+    <span className="relative inline-grid align-bottom">
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.span key={WORDS[i]} className="aw-gradient-text col-start-1 row-start-1 whitespace-nowrap"
+          initial={reduce ? false : { y: '60%', opacity: 0, filter: 'blur(6px)' }} animate={{ y: 0, opacity: 1, filter: 'blur(0px)' }}
+          exit={reduce ? undefined : { y: '-60%', opacity: 0, filter: 'blur(6px)' }} transition={{ duration: 0.45, ease }}>
+          {WORDS[i]}
+        </motion.span>
+      </AnimatePresence>
+    </span>
+  );
 }
 
-/** The venue, with a map pin in place of a "Where" label */
-function Place({ children }) {
+/* A terminal that types a few commands, shows their output, then starts over */
+const SCRIPT = [
+  { cmd: 'aws sts get-caller-identity', out: ['{ "Community": "AWS SBG SZABIST",', '  "Role": "Builder" }'] },
+  { cmd: 'git clone szabist/workshops', out: ['Cloning into \'workshops\'... done'] },
+  { cmd: './deploy --teams all', out: ['✔ operations  ✔ media  ✔ events', '✔ technical   ✔ outreach'] },
+];
+
+function Terminal() {
+  const reduce = useReducedMotion();
+  const [step, setStep] = useState(reduce ? SCRIPT.length : 0); // which command is being typed
+  const [typed, setTyped] = useState(0);
+  const [showOut, setShowOut] = useState(false);
+
+  useEffect(() => {
+    if (reduce) return undefined;
+    let timer;
+    if (step >= SCRIPT.length) { timer = setTimeout(() => { setStep(0); setTyped(0); setShowOut(false); }, 4200); return () => clearTimeout(timer); }
+    const cmd = SCRIPT[step].cmd;
+    if (typed < cmd.length) timer = setTimeout(() => setTyped((n) => n + 1), 38 + Math.random() * 40);
+    else if (!showOut) timer = setTimeout(() => setShowOut(true), 280);
+    else timer = setTimeout(() => { setStep((n) => n + 1); setTyped(0); setShowOut(false); }, 1100);
+    return () => clearTimeout(timer);
+  }, [step, typed, showOut, reduce]);
+
+  const lines = SCRIPT.map((s, i) => ({ ...s, state: i < step ? 'done' : i === step ? 'live' : 'wait' }));
   return (
-    <div className="flex min-w-0 items-start gap-2 text-[15px] font-semibold leading-snug md:col-span-2 lg:col-span-1">
-      <MapPin className="cl-tlabel mt-[2px] h-[1.05rem] w-[1.05rem] shrink-0" aria-hidden="true" /><span className="sr-only">Where: </span><span className="min-w-0">{children}</span>
+    <div className="aw-term" role="img" aria-label="A terminal window typing AWS command line examples">
+      <div className="aw-term-bar">
+        <i /><i /><i /><span>builder@szabist: ~/cloud</span>
+      </div>
+      <div className="aw-term-body" aria-hidden="true">
+        {lines.map((l) => l.state !== 'wait' && (
+          <div key={l.cmd} className="mb-2.5">
+            <p><span className="aw-prompt">$</span> {l.state === 'live' ? l.cmd.slice(0, typed) : l.cmd}{l.state === 'live' && !showOut && <b className="aw-caret" />}</p>
+            {(l.state === 'done' || showOut) && l.out.map((o) => <p key={o} className="aw-out">{o}</p>)}
+          </div>
+        ))}
+        {step >= SCRIPT.length && <p><span className="aw-prompt">$</span> <b className="aw-caret" /></p>}
+      </div>
     </div>
   );
 }
 
-/** Days, hours, minutes and seconds until the event starts; ticks every second, stops at zero */
+/** Days, hours, minutes and seconds until the event starts; ticks every second */
 function Countdown({ ev }) {
   const start = eventTimes(ev)?.start?.getTime();
   const [now, setNow] = useState(() => Date.now());
@@ -41,126 +92,101 @@ function Countdown({ ev }) {
   }, [start]);
   if (!start) return null;
   const left = Math.max(0, start - now);
-  if (left === 0) return <p className="text-[15px] font-semibold">Happening now</p>;
-  const parts = [[Math.floor(left / 86400000), 'days'], [Math.floor(left / 3600000) % 24, 'hrs'], [Math.floor(left / 60000) % 60, 'min'], [Math.floor(left / 1000) % 60, 'sec']];
+  if (left === 0) return <p className="text-sm font-semibold">Happening now</p>;
+  const parts = [[Math.floor(left / 86400000), 'd'], [Math.floor(left / 3600000) % 24, 'h'], [Math.floor(left / 60000) % 60, 'm'], [Math.floor(left / 1000) % 60, 's']];
   return (
-    <div className="cl-count grid grid-cols-4 gap-1.5" role="timer" aria-label={`Starts in ${parts[0][0]} days, ${parts[1][0]} hours and ${parts[2][0]} minutes`}>
-      {parts.map(([n, unit]) => (
-        <div key={unit} className="cl-count-cell flex flex-col justify-center rounded-lg px-1 py-1.5 text-center md:min-h-[88px] lg:min-h-28" aria-hidden="true">
-          <span className="block font-display text-[1.35rem] font-bold leading-none tabular-nums md:text-[1.65rem] lg:text-[1.9rem]">{String(n).padStart(2, '0')}</span>
-          <span className="cl-tlabel mt-1 block text-[10px] font-medium uppercase tracking-wide">{unit}</span>
-        </div>
+    <div className="flex gap-1.5" role="timer" aria-label={`Starts in ${parts[0][0]} days, ${parts[1][0]} hours and ${parts[2][0]} minutes`}>
+      {parts.map(([n, u]) => (
+        <span key={u} className="aw-count" aria-hidden="true"><b>{String(n).padStart(2, '0')}</b><small>{u}</small></span>
       ))}
     </div>
   );
 }
 
-function Ticket({ next, last }) {
-  const reduce = useReducedMotion();
+function NextEventBar({ next, last }) {
   const st = next?.registrationStatus;
   const open = st === 'open';
   const reg = next?.registration || {};
   const waitlist = st === 'full' && reg.waitlistEnabled;
-  const short = (d) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'Asia/Karachi' });
-  const chip = !next ? null : open ? ['open', 'Registration open'] : st === 'upcoming' ? ['soon', reg.opensAt ? `Registration opens ${short(reg.opensAt)}` : 'Registration opens soon'] : st === 'full' ? ['full', waitlist ? 'Full · waitlist open' : 'Fully booked'] : null;
-  // Nothing upcoming: the last event fills the main part of the ticket (with a link to its recap), and the stub says so.
-  const recap = !next && last;
   const ev = next || last;
-  const description = publicEventDescription(ev?.description);
   return (
-    <motion.div animate={reduce ? undefined : { y: [0, -6, 0] }} transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}>
-      <div className="cl-ticket grid grid-cols-1 md:grid-cols-[1fr_17rem]" data-stub={next ? 'count' : last ? 'loading' : undefined}>
-        <MicrosoftMark className="absolute right-4 top-5 z-[1] sm:top-6" />
-        {/* "Next event" at the top, the event's name and summary as the headline, the details along the bottom */}
-        <div className="flex min-w-0 flex-col justify-between gap-6 p-6 sm:p-7">
-        {recap ? (
-          <span className="flex items-center gap-2.5 text-base font-semibold sm:text-[17px]">
-            <Mark className="h-9 w-9" size={36} />Past event
-          </span>
-        ) : (
-          <span className="flex items-center gap-3 whitespace-nowrap text-[22px] font-bold leading-tight sm:gap-4 sm:text-[30px]">
-            <Mark className="h-[48px] w-[48px] drop-shadow-[0_2px_9px_rgba(124, 58, 237,.5)] sm:h-[64px] sm:w-[64px]" size={64} />
-            NEXT EVENT
-          </span>
-        )}
-        {ev && (
-          <div className="max-w-[44rem] pr-10">
-            <p className="font-display text-[clamp(1.5rem,2.6vw,2.15rem)] font-bold leading-[1.12] tracking-[-0.01em]">{ev.title}</p>
-            {description && <p className="cl-tdim mt-2 line-clamp-2 text-[15px] font-medium leading-relaxed">{description.split(/\n/)[0]}</p>}
-          </div>
-        )}
-        <div className="grid gap-6 md:grid-cols-[auto_minmax(0,1fr)] md:items-end md:gap-10 lg:grid-cols-[auto_minmax(0,1.35fr)_minmax(0,1fr)]">
-          <div>
-            <p className="font-display text-[clamp(3rem,6vw,4.5rem)] font-bold leading-[.9] tracking-[-0.03em]">
-              {ev ? <>{day(ev.date)}<span className="cl-tdim ml-2 whitespace-nowrap text-[.5em] tracking-normal">{mon(ev.date)}, {yr(ev.date)}</span></> : 'Soon'}
+    <div className="aw-bar">
+      <div className="flex min-w-0 items-center gap-4">
+        <span className="aw-bar-label"><i className={next ? 'aw-live' : ''} aria-hidden="true" />{next ? 'Next event' : last ? 'Latest event' : 'Next event'}</span>
+        {ev ? (
+          <div className="min-w-0">
+            <p className="truncate font-display text-lg font-bold sm:text-xl">{ev.title}</p>
+            <p className="aw-dim mt-0.5 flex flex-wrap items-center gap-x-3 text-sm">
+              <span>{day(ev.date)} {mon(ev.date)}</span>
+              <span className="inline-flex items-center gap-1"><MapPin className="h-3.5 w-3.5" aria-hidden="true" />{ev.venue || 'SZABIST Islamabad'}{ev.startTime ? ` · ${clock12(ev.startTime)}` : ''}</span>
+              {next && <LimitedSeatsBadge ev={next} />}
             </p>
-            {chip && <span className="cl-regchip mt-3" data-state={chip[0]}>{chip[0] === 'open' && <i aria-hidden="true" />}{chip[1]}</span>}
           </div>
-          <Field label={next ? 'Fee' : recap ? 'Recap' : 'Status'}>
-            {next ? <span className="block [text-wrap:balance]">{next.fee || 'Free'}</span> : !recap && 'Being planned. Join the community to hear first'}
-            {recap && <Link to={`/events/${last.slug}`} className="cl-link flex w-fit items-center gap-1.5 text-sm font-semibold">View recap<ArrowRight className="h-4 w-4" /></Link>}
-          </Field>
-          <Place>{ev ? `${ev.venue || 'SZABIST Islamabad'}${ev.startTime ? ` · ${clock12(ev.startTime)}` : ''}` : 'SZABIST Islamabad'}</Place>
-        </div>
-        </div>
-        <div className={`cl-stub flex flex-col gap-4 p-6 sm:p-7 ${next ? 'justify-between' : 'justify-center'}`}>
-          {next ? (
-            <>
-              <div className="space-y-2.5">
-                <p className="cl-tlabel pr-10 text-xs font-medium leading-7">Starts in</p>
-                <Countdown ev={next} />
-                <LimitedSeatsBadge ev={next} />
-              </div>
-              <div className="space-y-2">
-                <Link to={`/events/${next.slug}${open || waitlist ? '#register' : ''}`} className="cl-tbtn w-full">{open ? 'Register now' : waitlist ? 'Join the waitlist' : 'See event'}<ArrowRight className="h-4 w-4" /></Link>
-                {open && reg.closesAt && <p className="cl-tdim text-xs font-medium">Registration closes {short(reg.closesAt)}</p>}
-                <a href={googleCalendarUrl(next, `${window.location.origin}/events/${next.slug}`)} target="_blank" rel="noreferrer" className="cl-link flex w-fit items-center gap-1.5 text-[13px] font-semibold"><CalendarPlus className="h-4 w-4" aria-hidden="true" />Add to calendar</a>
-              </div>
-            </>
-          ) : last ? (
-            <>
-              <div>
-                <p className="cl-tlabel text-xs font-medium">Up next</p>
-                <p className="mt-1 text-[15px] font-semibold leading-snug">Next event loading…</p>
-                <div className="cl-loading mt-3" role="progressbar" aria-label="The next event is being planned" aria-valuetext="Being planned"><span /></div>
-              </div>
-            </>
-          ) : <p className="cl-tlabel text-xs font-medium">AWS SBG · SZABIST Islamabad</p>}
-        </div>
+        ) : (
+          <div>
+            <p className="font-display text-lg font-bold sm:text-xl">Something is being planned</p>
+            <p className="aw-dim mt-0.5 text-sm">Join the community to hear first.</p>
+          </div>
+        )}
       </div>
-    </motion.div>
+      <div className="flex flex-wrap items-center gap-3 sm:gap-4">
+        {next && <Countdown ev={next} />}
+        {next ? (
+          <div className="flex items-center gap-3">
+            <Link to={`/events/${next.slug}${open || waitlist ? '#register' : ''}`} className="aw-btn">{open ? 'Register now' : waitlist ? 'Join the waitlist' : 'See event'}<ArrowRight className="h-4 w-4" /></Link>
+            <a href={googleCalendarUrl(next, `${window.location.origin}/events/${next.slug}`)} target="_blank" rel="noreferrer" className="aw-icon" aria-label="Add to calendar" title="Add to calendar"><CalendarPlus className="h-[1.15rem] w-[1.15rem]" /></a>
+          </div>
+        ) : last ? <Link to={`/events/${last.slug}`} className="aw-btn aw-btn-ghost">View recap<ArrowRight className="h-4 w-4" /></Link>
+          : <Link to="/events" className="aw-btn aw-btn-ghost">All events<ArrowRight className="h-4 w-4" /></Link>}
+      </div>
+    </div>
   );
 }
 
+const FLOATERS = [
+  { Icon: Server, label: 'EC2', cls: 'aw-float-a' },
+  { Icon: Database, label: 'DynamoDB', cls: 'aw-float-b' },
+  { Icon: Cloud, label: 'S3', cls: 'aw-float-c' },
+  { Icon: Zap, label: 'Lambda', cls: 'aw-float-d' },
+];
+
 export function HomeHero({ s, hero, loading, delay, next, nextLoading, past, cta }) {
+  const reduce = useReducedMotion();
   const socials = [[s.social?.instagram, 'Instagram', Instagram], [s.social?.linkedin, 'LinkedIn', Linkedin], [s.social?.facebook, 'Facebook', Facebook]].filter(([u]) => u?.trim());
+  const rise = (d) => ({ initial: { opacity: 0, y: 18 }, animate: { opacity: 1, y: 0 }, transition: { delay: delay + d, duration: 0.65, ease } });
   return (
-    <section className="hero-on cl-hero relative text-white">
-      <div aria-hidden className="hero-fade pointer-events-none absolute inset-0" />
-      <div className="container-x relative pb-16 pt-7 sm:pb-24 sm:pt-20 lg:pt-8">
-        {loading ? <div className="space-y-4"><Skeleton className="h-28 w-full max-w-3xl bg-white/10" /><Skeleton className="h-16 w-full max-w-md bg-white/10" /></div> : (<>
-        <motion.h1 initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay, duration: 0.6, ease }} className="cl-hero-title max-w-3xl font-sans text-[clamp(2.5rem,5.4vw,4.4rem)] font-bold leading-[1.04] tracking-[-0.035em] [text-wrap:balance]">
-          {hero.heading || (
-            <>Learn, build, and grow at{' '}
-              {/* SZABIST University's own logo in place of the word; day and night versions */}
-              <span className="cl-uni"><img src="/brand/szabist-university-blue.png" alt="SZABIST University" className="cl-uni-day" /><img src="/brand/szabist-university-night.png" alt="" aria-hidden="true" className="cl-uni-night" /></span>
-            </>
-          )}
-        </motion.h1>
-        <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: delay + 0.12, duration: 0.6, ease }}>
-          <p className="cl-sub mt-5 max-w-md text-lg leading-relaxed">{hero.description || 'Workshops, hackathons and a community of students building real skills in cloud, AI and software.'}</p>
-          <div className="cl-hero-actions mt-7 flex flex-wrap items-center gap-x-5 gap-y-3">
-            {cta}
-            {invite(s) && <a href={invite(s)} target="_blank" rel="noreferrer" className="cl-link cl-join inline-flex items-center gap-2 text-[15px] font-semibold"><WhatsAppIcon />Join the community<ArrowRight className="h-4 w-4" /></a>}
-            <span className="cl-rule hidden h-5 w-px sm:block" aria-hidden />
-            <div className="flex items-center gap-1 max-sm:hidden">
-              {socials.map(([u, name, Icon]) => <a key={name} href={u} target="_blank" rel="noreferrer" aria-label={name} title={name} className="cl-icon grid h-11 w-11 place-items-center rounded-full"><Icon className="h-[1.4rem] w-[1.4rem]" aria-hidden="true" /></a>)}
-            </div>
+    <section className="aw-hero relative">
+      <div className="container-x relative pb-12 pt-10 sm:pb-16 sm:pt-16 lg:pt-14">
+        <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] lg:gap-8">
+          <div>
+            {loading ? <div className="space-y-4"><Skeleton className="h-8 w-72 bg-white/10" /><Skeleton className="h-28 w-full max-w-xl bg-white/10" /></div> : (<>
+              <motion.p {...rise(0)} className="aw-pill"><Mark className="h-5 w-5" />AWS Student Builder Group<span aria-hidden="true">·</span>SZABIST Islamabad</motion.p>
+              <motion.h1 {...rise(0.08)} className="aw-title mt-6 font-display text-[clamp(2.6rem,6vw,4.9rem)] font-extrabold leading-[1.02] tracking-[-0.03em]">
+                {hero.heading || <>Build on the cloud,<br /><RotatingWord /></>}
+              </motion.h1>
+              <motion.p {...rise(0.18)} className="aw-dim mt-6 max-w-lg text-lg leading-relaxed">{hero.description || 'Workshops, hackathons and a community of students building real skills in cloud, AI and software.'}</motion.p>
+              <motion.div {...rise(0.28)} className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-4">
+                {cta}
+                {invite(s) && <a href={invite(s)} target="_blank" rel="noreferrer" className="aw-link inline-flex items-center gap-2 text-[15px] font-semibold"><WhatsAppIcon />Join the community<ArrowRight className="h-4 w-4" /></a>}
+                {socials.length > 0 && <span className="aw-rule hidden h-5 w-px sm:block" aria-hidden />}
+                <div className="flex items-center gap-1 max-sm:hidden">
+                  {socials.map(([u, name, Icon]) => <a key={name} href={u} target="_blank" rel="noreferrer" aria-label={name} title={name} className="aw-icon"><Icon className="h-[1.25rem] w-[1.25rem]" aria-hidden="true" /></a>)}
+                </div>
+              </motion.div>
+              <motion.ul {...rise(0.38)} className="mt-9 flex flex-wrap gap-2 text-sm font-medium" aria-label="What we do">
+                {['Workshops', 'Hackathons', 'Mentorship', 'Cloud & AI'].map((t) => <li key={t} className="aw-tag">{t}</li>)}
+              </motion.ul>
+            </>)}
           </div>
-        </motion.div>
-        </>)}
-        <motion.div className="mt-14 sm:mt-20 lg:mt-8" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: delay + 0.3, duration: 0.7, ease }}>
-          {nextLoading ? <Skeleton className="h-56 w-full rounded-[20px] bg-white/10 md:h-44" /> : <Ticket next={next} last={past.data?.items?.[0]} />}
+          <motion.div className="relative" initial={{ opacity: 0, y: 26, rotate: reduce ? 0 : 1.5 }} animate={{ opacity: 1, y: 0, rotate: 0 }} transition={{ delay: delay + 0.2, duration: 0.8, ease }}>
+            <Terminal />
+            {!reduce && FLOATERS.map(({ Icon, label, cls }) => (
+              <span key={label} className={`aw-chip ${cls}`} aria-hidden="true"><Icon className="h-4 w-4" />{label}</span>
+            ))}
+          </motion.div>
+        </div>
+        <motion.div className="mt-14 sm:mt-16" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: delay + 0.45, duration: 0.7, ease }}>
+          {nextLoading ? <Skeleton className="h-24 w-full rounded-2xl bg-white/10" /> : <NextEventBar next={next} last={past.data?.items?.[0]} />}
         </motion.div>
       </div>
     </section>

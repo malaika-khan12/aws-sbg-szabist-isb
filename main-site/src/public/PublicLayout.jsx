@@ -1,10 +1,10 @@
 import { setBrowserChrome } from '../lib/chrome.js';
-import { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 import Lenis from 'lenis';
 import { motion, useReducedMotion } from 'framer-motion';
-import { Aurora, ScrollProgress } from './fx.jsx';
+import { ScrollProgress } from './fx.jsx';
 import Intro, { shouldPlayIntro } from './Intro.jsx';
 import { useSite } from '../lib/site.jsx';
 import { headerHeight, scrollToElement } from '../lib/scroll.js';
@@ -14,7 +14,7 @@ import { useTheme } from '../three/theme.jsx';
 import ThemeToggle from './ThemeToggle.jsx';
 import { store } from '../three/store.js';
 
-const Experience = lazy(() => import('../three/Experience.jsx'));
+import CloudField from './CloudField.jsx';
 
 const LINKS =[['/', 'Home', true], ['/events', 'Events'], ['/team', 'Team'], ['/sponsors', 'Sponsors'], ['/contact', 'Contact']];
 
@@ -188,7 +188,7 @@ export default function PublicLayout() {
   return (
     <div className={`immersive theme-${theme} relative z-10 flex min-h-screen flex-col`} data-fx={fx}>
       {splash && <Intro onOpen={introOpen} onDone={() => setSplash(false)} />}
-      {fx === 'off' ? <Aurora /> : <Suspense fallback={null}><Experience /></Suspense>}
+      <CloudField />
       <ScrollProgress />
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-white focus:px-3 focus:py-2">Skip to content</a>
       <SiteHeader />

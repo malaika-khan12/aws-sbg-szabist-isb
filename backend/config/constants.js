@@ -24,13 +24,11 @@ export const ROLE_PERMISSIONS = {
 export const TEAM_CATEGORIES = [
   ['lead', 'President'],
   ['vice_president', 'Vice President & Executive'],
+  ['operations', 'Operations Team'],
+  ['media', 'Media Team'],
+  ['events', 'Events Team'],
   ['technical', 'Technical Team'],
-  ['event_management', 'Events & Operations'],
-  ['social_media', 'Social Media'],
-  ['outreach', 'Outreach'],
-  ['creative', 'Graphic Design & Content'],
-  ['marketing', 'Marketing'],
-  ['sponsorship', 'Sponsorship'],
+  ['outreach', 'Outreach Team'],
 ];
 
 export const SPONSOR_CATEGORIES = ['title', 'gold', 'silver', 'bronze', 'community', 'media', 'partner'];

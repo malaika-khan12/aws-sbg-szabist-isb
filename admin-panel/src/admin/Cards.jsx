@@ -14,7 +14,7 @@ import { cardFile } from '../cards/useCard.js';
 import { makeZip, saveBlob } from '../lib/zip.js';
 import { TEAM_GROUPS, teamCategoryRank, teamGroup, teamGroupLabel } from './teamGroups.js';
 
-const DESIGN = { lead: 'AWS SBG SZABIST', vice_president: 'AWS SBG SZABIST', technical: 'Technical', event_management: 'Events & Operations', social_media: 'Social Media', outreach: 'Outreach', creative: 'Design & Content', marketing: 'Marketing', sponsorship: 'Sponsorship' };
+const DESIGN = { lead: 'AWS SBG SZABIST', vice_president: 'AWS SBG SZABIST', operations: 'Events & Operations', media: 'Social Media', events: 'Events & Operations', technical: 'Technical', outreach: 'Outreach' };
 const NO_CROP = { zoom: 1, x: 0, y: 0, brightness: 0, contrast: 0, saturation: 0 };
 const FILTERS = [['all', 'All'], ['none', 'Not issued'], ['active', 'Issued'], ['revoked', 'Revoked']];
 const TEAMS = [['all', 'All teams'], ...TEAM_GROUPS];

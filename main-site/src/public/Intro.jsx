@@ -1,24 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
 
-/* Opening scene on a visitor's first load in a tab:
-   1. The chapter chip pops in and settles with a quarter turn.
-   2. The screen splits into four "gates", each carrying its square, and they slide
-      apart diagonally to reveal the site.
-   Only transform and opacity move (CSS, on the GPU), and the page is built underneath
-   before the logo starts, so no heavy work lands on a moving frame.
-   Tap, click or press any key to skip (the gates open quickly instead of cutting). */
-// Plays on every page load (including refresh), once per load: moving between pages doesn't replay it.
+/* Opening scene on every page load:
+   1. The chapter chip draws itself, line by line.
+   2. A short "boot" log types out while a progress line fills.
+   3. The screen dissolves into the site.
+   Tap, click or press any key to skip. With reduced motion it is a quick fade. */
 let introState = 'idle'; // idle -> playing -> done
-const OPEN_AT = 1300; // ms after the logo starts
-const OPEN_MS = 1100; // gate travel (keep in sync with --intro-open in immersive.css)
-const FAST_MS = 650; // gate travel when skipped
-const GATES = [['tl', '#5B21B6'], ['tr', '#6D28D9'], ['bl', '#7C3AED'], ['br', '#6D28D9']];
-
-const CALM_OPEN_AT = 1100; // reduced motion: how long the logo holds
-const CALM_MS = 500; // reduced motion: fade-out length
-
-// With "reduce motion" on (Windows: Animation effects off) the scene still plays, as a plain fade with nothing moving.
-const calmMotion = () => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } };
+const OPEN_AT = 1700; // ms until the site starts to appear
+const OUT_MS = 650; // dissolve length
 
 export function shouldPlayIntro() {
   if (introState !== 'idle') return introState === 'playing';
@@ -29,70 +19,59 @@ export function shouldPlayIntro() {
 /** True while the opening scene is still covering the page (the hero waits for it). */
 export const introPlaying = () => introState === 'playing';
 
-function fontReady() {
-  const load = document.fonts?.load ? document.fonts.load('800 16px "Bricolage Grotesque"').catch(() => {}) : Promise.resolve();
-  return Promise.race([load, new Promise((r) => setTimeout(r, 500))]);
-}
+const LOG = ['initialising community', 'connecting builders', 'ready'];
 
 export default function Intro({ onOpen, onDone }) {
-  const [phase, setPhase] = useState('wait'); // wait -> logo -> open
-  const [fast, setFast] = useState(false);
-  const [calm] = useState(calmMotion);
+  const reduce = useReducedMotion();
+  const [leaving, setLeaving] = useState(false);
+  const [line, setLine] = useState(0);
   const timers = useRef([]);
-  const opened = useRef(false);
-  const later = (fn, ms) => timers.current.push(setTimeout(fn, ms));
+  const left = useRef(false);
 
-  const open = (quick) => {
-    if (opened.current) return;
-    opened.current = true;
-    setFast(quick);
-    setPhase('open');
+  const leave = (quick) => {
+    if (left.current) return;
+    left.current = true;
+    setLeaving(true);
     document.documentElement.style.overflow = '';
     onOpen?.();
-    later(() => { introState = 'done'; onDone?.(); }, (calm ? CALM_MS : quick ? FAST_MS : OPEN_MS) + 60);
+    timers.current.push(setTimeout(() => { introState = 'done'; onDone?.(); }, (quick ? 300 : OUT_MS) + 40));
   };
 
   useEffect(() => {
-    const root = document.documentElement;
-    root.style.overflow = 'hidden';
-    let cancelled = false;
-    // Start the logo once the font is in and the browser has finished the first render underneath
-    const idle = () => new Promise((r) => (window.requestIdleCallback ? requestIdleCallback(r, { timeout: 400 }) : setTimeout(r, 120)));
-    Promise.all([fontReady(), idle()]).then(() => {
-      if (cancelled || opened.current) return;
-      requestAnimationFrame(() => {
-        if (cancelled || opened.current) return;
-        setPhase('logo');
-        later(() => open(false), calm ? CALM_OPEN_AT : OPEN_AT);
-      });
-    });
-    const skip = () => {
-      if (opened.current) return;
-      timers.current.forEach(clearTimeout);
-      timers.current = [];
-      requestAnimationFrame(() => requestAnimationFrame(() => open(true)));
-    };
-    window.addEventListener('keydown', skip);
-    window.addEventListener('pointerdown', skip);
+    document.documentElement.style.overflow = 'hidden';
+    const later = (fn, ms) => timers.current.push(setTimeout(fn, ms));
+    if (reduce) { later(() => leave(true), 700); } else {
+      later(() => setLine(1), 450); later(() => setLine(2), 950); later(() => leave(false), OPEN_AT);
+    }
+    const skip = () => leave(true);
+    window.addEventListener('keydown', skip); window.addEventListener('pointerdown', skip);
     return () => {
-      cancelled = true;
       timers.current.forEach(clearTimeout);
-      window.removeEventListener('keydown', skip);
-      window.removeEventListener('pointerdown', skip);
-      root.style.overflow = '';
+      window.removeEventListener('keydown', skip); window.removeEventListener('pointerdown', skip);
+      document.documentElement.style.overflow = '';
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const draw = (delay) => (reduce ? { pathLength: 1, opacity: 1 } : undefined) || { pathLength: 1, opacity: 1, transition: { delay, duration: 0.9, ease: 'easeInOut' } };
+
   return (
-    <div className={`intro is-${phase} ${fast ? 'is-fast' : ''} ${calm ? 'is-calm' : ''}`} aria-hidden="true">
-      {GATES.map(([id, c]) => (
-        <div key={id} className={`intro__gate intro__gate--${id}`}><i className="intro__sq" style={{ background: c }} /></div>
-      ))}
-      <div className="intro__center">
-        <div className="intro__logo" style={{ gridTemplateColumns: '1fr' }}><i style={{ '--i': 0, width: 'calc(var(--sq) * 2 + var(--gap))', height: 'calc(var(--sq) * 2 + var(--gap))', borderRadius: 18, background: 'linear-gradient(145deg,#A78BFA,#7C3AED 55%,#5B21B6)', boxShadow: 'inset 0 0 0 10px #0E0524, inset 0 0 0 16px #A78BFA' }} /></div>
-        <span className="intro__word">AWS SBG SZABIST</span>
+    <motion.div aria-hidden="true" className="fixed inset-0 z-[100] grid place-items-center bg-[#0E0524]"
+      animate={leaving ? { opacity: 0, scale: 1.04, filter: 'blur(10px)' } : { opacity: 1, scale: 1, filter: 'blur(0px)' }}
+      transition={{ duration: leaving ? OUT_MS / 1000 : 0, ease: 'easeInOut' }}>
+      <div className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(60% 50% at 50% 45%, rgba(124,58,237,.35), transparent 70%)' }} />
+      <div className="relative flex flex-col items-center">
+        <svg viewBox="0 0 96 96" width="120" height="120" fill="none" stroke="#A78BFA" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+          <motion.rect x="24" y="24" width="48" height="48" rx="10" initial={{ pathLength: reduce ? 1 : 0, opacity: reduce ? 1 : 0 }} animate={draw(0.05)} />
+          <motion.rect x="37" y="37" width="22" height="22" rx="5" stroke="#7C3AED" initial={{ pathLength: reduce ? 1 : 0, opacity: reduce ? 1 : 0 }} animate={draw(0.45)} />
+          <motion.path d="M36 10v14M48 10v14M60 10v14M36 72v14M48 72v14M60 72v14M10 36h14M10 48h14M10 60h14M72 36h14M72 48h14M72 60h14" initial={{ pathLength: reduce ? 1 : 0, opacity: reduce ? 1 : 0 }} animate={draw(0.8)} />
+        </svg>
+        <p className="mt-6 font-display text-lg font-bold tracking-wide text-white">AWS SBG SZABIST</p>
+        <div className="mt-4 h-[3px] w-48 overflow-hidden rounded-full bg-white/10">
+          <motion.div className="h-full rounded-full bg-gradient-to-r from-[#7C3AED] via-[#A78BFA] to-[#FF9900]" initial={{ width: reduce ? '100%' : '0%' }} animate={{ width: '100%' }} transition={{ duration: reduce ? 0 : OPEN_AT / 1000 - 0.1, ease: 'easeInOut' }} />
+        </div>
+        <p className="mt-3 h-5 font-mono text-xs text-violet-300">&gt; {LOG[reduce ? 2 : line]}<span className="ml-0.5 inline-block w-2 animate-pulse bg-violet-300/80">&nbsp;</span></p>
       </div>
-    </div>
+    </motion.div>
   );
 }
