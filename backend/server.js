@@ -12,6 +12,8 @@ import authRoutes from './routes/auth.js';
 import adminRoutes from './routes/admin/index.js';
 import publicRoutes from './routes/public.js';
 import googleSheetsRegistrationRoutes from './routes/googleSheetsRegistrations.js';
+import googleSheetsTeamRoutes from './routes/googleSheetsTeam.js';
+import { startTeamSheetSync } from './services/teamSheetSync.js';
 import { isAllowedOrigin } from './utils/origins.js';
 
 // Missing settings are reported by GET /api/health instead of crashing the whole
@@ -80,6 +82,7 @@ app.use('/api', async (req, res, next) => {
 
 app.use('/api/public', publicRoutes);
 app.use('/api/integrations/google-sheets/registrations', googleSheetsRegistrationRoutes);
+app.use('/api/integrations/google-sheets/team', googleSheetsTeamRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/admin', adminRoutes);
 app.use(notFound);
@@ -88,7 +91,7 @@ app.use(errorHandler);
 // Vercel runs the exported app as a function; locally we start a normal server
 if (!process.env.VERCEL) {
   const port = process.env.PORT || 5000;
-  app.listen(port, () => console.log(`API listening on :${port}`));
+  app.listen(port, () => { console.log(`API listening on :${port}`); startTeamSheetSync(); });
 }
 
 export default app;

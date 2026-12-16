@@ -8,7 +8,7 @@ import { RetiredSlug } from './RetiredSlug.js';
 /** Membership card. Drawn on demand from this data (nothing is stored as an image), so name or photo edits carry over. */
 const cardSchema = new mongoose.Schema(
   {
-    id: { type: String, trim: true }, // MSA-XXXXXX, set when the card is first issued and never changed
+    id: { type: String, trim: true }, // AWS-XXXXXX, set when the card is first issued and never changed
     status: { type: String, enum: ['none', 'active', 'revoked'], default: 'none' },
     issuedAt: Date,
     revokedAt: Date,
@@ -69,7 +69,7 @@ export async function freeSlug(Model, name, excludeId) {
 const ID_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no 0/O or 1/I, so IDs read back correctly
 export async function newCardId(Model) {
   for (;;) {
-    const id = `MSA-${Array.from(crypto.randomBytes(6), (b) => ID_CHARS[b % ID_CHARS.length]).join('')}`;
+    const id = `AWS-${Array.from(crypto.randomBytes(6), (b) => ID_CHARS[b % ID_CHARS.length]).join('')}`;
     // eslint-disable-next-line no-await-in-loop
     if (!(await Model.exists({ 'card.id': id }))) return id;
   }

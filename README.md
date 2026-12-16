@@ -71,7 +71,8 @@ Both sites send `/api` requests to the backend on port 5000 while you develop.
 | `CLOUDINARY_*` | Optional until you upload images (posters, logos, photos) |
 | `SMTP_*`, `MAIL_FROM` | Optional until you want emails ("Forgot password", tickets) |
 | `WHATSAPP_COMMUNITY_URL` | Optional: a WhatsApp invite to include in registration emails |
-| `GOOGLE_SHEETS_REGISTRATION_*` | Optional: Google Form responses into Registrations (see below) |
+| `GOOGLE_SHEET_TEAM_CSV_URL` | Optional: the team sign-up sheet as a CSV address; fills the Team section (see below) |
+| `GOOGLE_SHEETS_REGISTRATION_*` | Optional: event form responses into Registrations (see below) |
 
 `backend/.env` is ignored by git. Never commit it.
 
@@ -79,10 +80,12 @@ Both sites send `/api` requests to the backend on port 5000 while you develop.
 
 `npm run seed:demo` (in `backend/`) adds a little starter text, two recruitment positions and one sample event. It is optional.
 
-## Google Form registrations
+## Google Form sheets
 
-Responses from a Google Form sheet can flow into the admin panel's Registrations page automatically.
-This needs the backend deployed to the internet. Steps: [docs/GOOGLE_SHEET_SETUP.md](docs/GOOGLE_SHEET_SETUP.md).
+- **Team sign-up form:** the API reads the response sheet every few minutes and fills the Team section (`GOOGLE_SHEET_TEAM_CSV_URL`). Works from your computer too.
+- **Event registration form:** responses can flow into the admin Registrations page (needs the backend deployed).
+
+Steps for both: [docs/GOOGLE_SHEET_SETUP.md](docs/GOOGLE_SHEET_SETUP.md).
 
 ## Making it your own
 

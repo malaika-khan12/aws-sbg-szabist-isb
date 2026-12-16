@@ -1,4 +1,35 @@
-# Connecting the Google Form sheet to the website
+# Connecting Google Form sheets to the website
+
+There are two separate sheets you may connect:
+
+1. **Team sign-up form -> Team section** (the first part below). Built and running.
+2. **Event registration form -> admin Registrations page** (the second part).
+
+## 1. Team sign-up form -> Team section
+
+The API reads the form's response sheet as CSV when it starts and then every 5 minutes. Each person becomes a member on the public
+**Team** page, in the team they chose, with their position, LinkedIn and GitHub links.
+
+**Set it up**
+1. Share the response sheet as **Anyone with the link: Viewer**.
+2. In the API's environment set `GOOGLE_SHEET_TEAM_CSV_URL` to
+   `https://docs.google.com/spreadsheets/d/<SHEET_ID>/export?format=csv&gid=<TAB_ID>`.
+   (Your local `backend/.env` already has it.) Optional: `TEAM_SYNC_MINUTES` (default 5) and `TEAM_SYNC_AUTO_PUBLISH` (default `true`; set `false` to
+   add new people hidden, so an executive switches them on in the admin Team page).
+3. Restart the API. The Team page fills within a minute of start-up, and a new form response appears within 5 minutes.
+
+**Rules**
+- Columns are found by heading: `Full Name`, `Team Name`, `Position / Designation`, `LinkedIn`, `GitHub`, `Photograph`, `Timestamp`.
+- The team comes from the "Team Name" answer (words like Tech, Media, Events, Operations, Outreach all work); if that doesn't match, the position is tried; otherwise the person goes to Operations.
+- A person who fills the form again is updated, but only when the new response is newer than the last edit made in the admin panel, so an executive's changes are never overwritten.
+- A member an executive deletes in the admin panel is not added again.
+- Pausing the sheet sync in the admin Settings pauses this too.
+
+**Photos.** The form stores photos in Google Drive, and by default only the form's owner can open them. For everyone else the site shows the person's initials.
+To show the photos, open Drive, find the folder named like the form with "(File responses)" in it, and set it to **Anyone with the link: Viewer**.
+Photos can also be uploaded in the admin Team page, and those are never replaced by the form.
+
+## 2. Event registration form -> Registrations page
 
 Every new form response is sent to the API and appears on the admin panel's **Registrations** page.
 Registrations hold names, emails and phone numbers, so they are shown to executives in the admin panel only, never on the public site.
