@@ -22,6 +22,7 @@ import { MESSAGE_TYPES, TEAM_CATEGORIES } from '../config/constants.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { AppError } from '../utils/AppError.js';
 import { and, paginate, searchFilter, str } from '../utils/query.js';
+import { syncTeamIfDue } from '../services/teamSheetSync.js';
 import { deptName, normalizeUniversityId, registerParticipant, serializeEvent } from '../services/registrations.js';
 
 const router = Router();
@@ -226,6 +227,7 @@ router.post('/events/:slug/register', registerLimiter, parseReceipt, asyncHandle
 
 // ---------- Team ----------
 router.get('/team', asyncHandler(async (req, res) => {
+  await syncTeamIfDue();
   const [members, s] = await Promise.all([
     TeamMember.find({ active: true }).sort({ order: 1, name: 1 }).select('-createdAt -updatedAt -__v -active -lastChange -oldSlugs -card').lean(),
     Settings.getMain(),

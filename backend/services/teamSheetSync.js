@@ -127,3 +127,18 @@ export function startTeamSheetSync() {
   setTimeout(run, 15000).unref?.();
   setInterval(run, Math.max(2, Number(process.env.TEAM_SYNC_MINUTES) || 5) * 60 * 1000).unref?.();
 }
+
+/**
+ * For hosts that can't run a timer (Vercel): called when the public Team page is requested. At most one check per
+ * TEAM_SYNC_MINUTES, and never longer than a few seconds. Errors are only logged.
+ */
+let lastCheck = 0;
+export async function syncTeamIfDue() {
+  if (!process.env.GOOGLE_SHEET_TEAM_CSV_URL) return;
+  const every = Math.max(2, Number(process.env.TEAM_SYNC_MINUTES) || 5) * 60 * 1000;
+  if (Date.now() - lastCheck < every) return;
+  lastCheck = Date.now();
+  try {
+    await Promise.race([syncTeamFromSheet(), new Promise((resolve) => setTimeout(resolve, 8000))]);
+  } catch (e) { console.error('Team sheet sync failed:', e.message); }
+}

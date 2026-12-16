@@ -1,46 +1,51 @@
-# Deploying AWS SBG SZABIST
+# Deploying AWS SBG SZABIST on Vercel
 
-Three pieces, three free projects. Do them in this order, because each needs the address of the one before.
+Three Vercel projects from the one GitHub repository (`malaika-khan12/aws-sbg-szabist-isb`). Do them in this order, because each needs the address of the one before.
 
-| Piece | Host | Gets |
+| Project | Root Directory | Address |
 |---|---|---|
-| Backend API | Render | `https://aws-sbg-szabist-api.onrender.com` |
-| Main website | Vercel | `https://<name>.vercel.app` |
-| Admin panel | Vercel | `https://<name>-admin.vercel.app/admin` |
+| Backend API | `backend` | `https://<name>-api.vercel.app` |
+| Main website | `main-site` | `https://<name>.vercel.app` |
+| Admin panel | `admin-panel` | `https://<name>-admin.vercel.app/admin` |
 
 ## 0. Before you start
-- MongoDB Atlas > **Network Access** > Add IP address > **Allow access from anywhere** (`0.0.0.0/0`). The hosts have no fixed address.
-- The code is on GitHub (`malaika-khan12/aws-sbg-szabist-isb`). Both hosts read it from there.
+MongoDB Atlas > **Network Access** > Add IP address > **Allow access from anywhere** (`0.0.0.0/0`). Vercel has no fixed address.
 
-## 1. Backend on Render
-1. render.com > sign in with GitHub > **New > Blueprint** > choose this repository. It reads `render.yaml`.
-2. Fill in the values it asks for:
-   - `MONGODB_URI`: same as your local `backend/.env`
-   - `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD`: the Super Admin sign-in (the account already exists in your database, so these only matter on a new database)
-   - `CORS_ORIGINS` and `FRONTEND_URL`: put `https://x` for now; you set the real ones in step 4
-3. Deploy. When it is live, open `https://<your-api>.onrender.com/api/health`. It should answer `ok`.
+For each project: vercel.com > **Add New > Project** > import the repository > set **Root Directory** > add the environment variables > **Deploy**.
 
-Free Render services sleep after 15 minutes without visits, so the first visit afterwards takes about a minute to wake.
+## 1. Backend (Root Directory `backend`)
+Environment variables:
 
-## 2. Main website on Vercel
-1. vercel.com > **Add New > Project** > import the repository.
-2. **Root Directory:** `main-site`. Framework: Vite (auto). 
-3. **Environment variables:**
-   - `VITE_API_URL` = `https://<your-api>.onrender.com/api`
-   - `API_URL` = the same value (used for link previews)
-4. Deploy.
+| Name | Value |
+|---|---|
+| `NODE_ENV` | `production` |
+| `MONGODB_URI` | same as your local `backend/.env` |
+| `JWT_SECRET` | a new long random text (not the local one) |
+| `COOKIE_SAMESITE` | `none` |
+| `CORS_ORIGINS` | `https://x` for now (set properly in step 4) |
+| `FRONTEND_URL` | `https://x` for now (step 4) |
+| `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD` | your Super Admin (the account already exists in the database) |
+| `GOOGLE_SHEET_TEAM_CSV_URL` | `https://docs.google.com/spreadsheets/d/19dNsMbHijVVYa7fO8m30bXrurOjt6GqiHyygQfRauAM/export?format=csv&gid=19949692` |
 
-## 3. Admin panel on Vercel
-Same as step 2 but a second project: **Root Directory:** `admin-panel`, and only `VITE_API_URL` = `https://<your-api>.onrender.com/api`.
+When it is live, open `https://<name>-api.vercel.app/api/health`. It should show `"ok": true`.
+
+Vercel can't run a timer, so the team sheet is checked when someone opens the Team page (at most every 5 minutes).
+
+## 2. Main website (Root Directory `main-site`)
+- `VITE_API_URL` = `https://<name>-api.vercel.app/api`
+- `API_URL` = the same value (used for link previews)
+
+## 3. Admin panel (Root Directory `admin-panel`)
+- `VITE_API_URL` = `https://<name>-api.vercel.app/api`
 
 ## 4. Tell the backend where the sites are
-In Render > the API > **Environment**:
+Backend project > Settings > Environment Variables:
 - `CORS_ORIGINS` = `https://<main-site>.vercel.app,https://<admin-site>.vercel.app` (no spaces, no trailing slash)
 - `FRONTEND_URL` = `https://<main-site>.vercel.app`
 
-Save; Render redeploys. Then open the admin address, sign in, and check Team, Events and Settings.
+Then **Deployments > Redeploy** the backend. Open the admin address, sign in, and check Team, Events and Settings.
 
 ## 5. After it is live
-- In `main-site/index.html` and `main-site/src/cards/site.js`, replace `www.aws-sbg-szabist.vercel.app` with your real main-site address (link previews and card QR codes).
-- Optional later: a custom domain (Vercel > Settings > Domains), Cloudinary keys for image uploads, SMTP details for emails.
-- The Google Form registration link (`docs/GOOGLE_SHEET_SETUP.md`) now has a public API address to use.
+- In `main-site/index.html` and `main-site/src/cards/site.js`, replace `www.aws-sbg-szabist.vercel.app` with the real main-site address (link previews and card QR codes).
+- Optional later: a custom domain (Settings > Domains), Cloudinary keys for image uploads, SMTP details for emails.
+- The event registration sheet (`docs/GOOGLE_SHEET_SETUP.md`) now has a public API address to use.
