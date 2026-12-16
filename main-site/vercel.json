@@ -1,0 +1,10 @@
+{
+  "rewrites": [
+    {
+      "source": "/:path(events/[^/]+|user/[^/]+)",
+      "has": [{ "type": "header", "key": "user-agent", "value": "(?i).*(whatsapp|facebookexternalhit|facebot|linkedinbot|twitterbot|slackbot|telegrambot|discordbot|skypeuripreview|pinterest|redditbot|embedly|applebot|googlebot|bingbot).*" }],
+      "destination": "/api/og?path=/:path"
+    },
+    { "source": "/((?!api/).*)", "destination": "/index.html" }
+  ]
+}
