@@ -46,7 +46,7 @@ export function uploadBuffer(buffer, { folder = 'general', publicId, contentType
     const stream = cloudinary.uploader.upload_stream(
       {
         resource_type: 'image',
-        ...(publicId ? { public_id: publicId, overwrite: true, invalidate: true } : { folder: `mlsa-szabist/${folder}` }),
+        ...(publicId ? { public_id: publicId, overwrite: true, invalidate: true } : { folder: `aws-sbg-szabist/${folder}` }),
         transformation: [{ width: 2400, height: 2400, crop: 'limit' }], // cap huge originals
       },
       (err, res) => (err ? reject(err) : resolve(res)),

@@ -36,8 +36,8 @@ const settingsSchema = new Schema(
       memberCount: { type: Number, default: null }, // only shown if an admin enters a verified number
     },
     social: {
-      instagram: { type: String, default: 'https://www.instagram.com/mlsaszabist_isb/' },
-      linkedin: { type: String, default: 'https://www.linkedin.com/company/mlsa-szabist-isb/' },
+      instagram: { type: String, default: '' },
+      linkedin: { type: String, default: '' },
       facebook: String, github: String, twitter: String, youtube: String,
       other: [{ label: String, url: String }],
     },
