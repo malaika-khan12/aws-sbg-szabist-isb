@@ -160,8 +160,8 @@ function Header({ pathname, day, onToggle }) {
     <header className={`eb-nav${scrolled ? ' eb-scrolled' : ''}${pathname !== '/' ? ' eb-solid' : ''}`}>
       <div className="eb-wrap eb-nav-row">
         <Link className="eb-brand" to="/">
-          <img src="/eb/sbg.svg" alt="" width="28" height="28" />
-          <span>AWS Student Builder Group · SZABIST Islamabad</span>
+          <img src="/eb/sbg.svg" alt="" width="44" height="44" />
+          <span><b>AWS Student Builder Group</b> <i>SZABIST Islamabad</i></span>
         </Link>
         <button ref={btnRef} type="button" className="eb-menu-btn" aria-expanded={open} aria-controls="eb-nav-links" onClick={() => setOpen((o) => !o)}>
           {open ? 'Close' : 'Menu'}

@@ -1,6 +1,7 @@
 import { useApi } from '../lib/hooks.js';
 import { useSite } from '../lib/site.jsx';
 import { Link } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
 import { img } from '../lib/format.js';
 import { BtnLink, Head, JoinLink, Plate, Sky, Steps, Titlebar } from './ui.jsx';
 import { JoinSection, TEAMS, teamCounts, eventWhen } from './parts.jsx';
@@ -78,16 +79,61 @@ function NextBar() {
   );
 }
 
+// the last team list, so coming back to Home shows the numbers straight away
+let teamCache = null;
+
+/** A number that counts up from 0 to its value each time it scrolls into view on a fresh visit */
+function CountUp({ value }) {
+  const ref = useRef(null);
+  const target = Number(value) || 0;
+  const reduce = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const [shown, setShown] = useState(reduce ? target : 0);
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || reduce) return undefined;
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setSeen(true); io.disconnect(); } }, { rootMargin: '0px 0px -40px 0px' });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [reduce]);
+  useEffect(() => {
+    if (reduce) { setShown(target); return undefined; }
+    if (!seen || !target) return undefined;
+    let raf;
+    const start = performance.now();
+    const tick = (now) => {
+      const t = Math.min(1, (now - start) / 1400);
+      setShown(Math.round(target * (1 - (1 - t) ** 3)));
+      if (t < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [seen, target, reduce]);
+  return <span ref={ref} aria-label={String(target)}>{shown}</span>;
+}
+
+/** Numbers count up; words like "Hands-on" stay as they are */
+const statValue = (v) => (/^\d+$/.test(String(v).trim()) ? <CountUp value={String(v).trim()} /> : v);
+
 export default function Home() {
   const { settings } = useSite();
-  const { data: team } = useApi('/public/team');
+  const { data, error, reload } = useApi('/public/team');
+  if (data) teamCache = data;
+  const team = data || teamCache;
+  // a cold server can fail the first time: try once more
+  const retried = useRef(false);
+  useEffect(() => {
+    if (error && !retried.current) { retried.current = true; const t = setTimeout(reload, 1500); return () => clearTimeout(t); }
+    return undefined;
+  }, [error, reload]);
   const counts = teamCounts(team);
+  const failed = error && retried.current && !team;
   const about = settings.homepage?.about || {};
   const aboutParas = (about.body?.trim() || ABOUT).split(/\n\s*\n/);
   // numbers set in the admin panel win; otherwise the live team numbers
   const facts = settings.homepage?.stats?.length
     ? settings.homepage.stats.slice(0, 4).map((st) => [st.value, st.label])
-    : [[counts.total || '—', 'core team members'], [counts.teams || '—', 'teams running the chapter'], ['Hands-on', 'workshops, talks and hackathons'], ['All', 'SZABIST students welcome']];
+    : [[failed ? '—' : String(counts.total || 0), 'core team members'], [failed ? '—' : String(counts.teams || 0), 'teams running the chapter'], ['Hands-on', 'workshops, talks and hackathons'], ['All', 'SZABIST students welcome']];
   const highlights = (settings.homepage?.highlights || []).filter((e) => e?.slug);
   const past = useApi('/public/events', { phase: 'completed', page: 1, limit: 6 });
   const recent = [...highlights, ...(past.data?.items || []).filter((e) => !highlights.some((h) => h.slug === e.slug))].slice(0, 3);
@@ -109,7 +155,7 @@ export default function Home() {
           </div>
           <dl className="eb-stats">
             {facts.map(([value, text]) => (
-              <div key={text} data-r><dt className={/^\d/.test(String(value)) || value === '—' ? undefined : 'eb-word'}>{value}</dt><dd>{text}</dd></div>
+              <div key={text} data-r><dt className={/^\d/.test(String(value)) || value === '—' ? undefined : 'eb-word'}>{statValue(value)}</dt><dd>{text}</dd></div>
             ))}
           </dl>
         </div>
