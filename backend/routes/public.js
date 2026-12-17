@@ -232,12 +232,17 @@ router.get('/team', asyncHandler(async (req, res) => {
     TeamMember.find({ active: true }).sort({ order: 1, name: 1 }).select('-createdAt -updatedAt -__v -active -lastChange -oldSlugs -card').lean(),
     Settings.getMain(),
   ]);
+  // A member with a second place (secondary) also shows in that group, under the title given there, first in its group
+  const placed = members.flatMap((m) => {
+    const { secondary, ...rest } = m;
+    return secondary?.category ? [rest, { ...rest, category: secondary.category, designation: secondary.designation || rest.designation, order: -1 }] : [rest];
+  }).sort((a, b) => (a.order - b.order) || a.name.localeCompare(b.name));
   // President and VP & Executive show as one "Leadership" section, President first
   const LEAD = ['lead', 'vice_president'];
   const groups = [
-    { category: 'leadership', label: 'Chapter Leads', members: LEAD.flatMap((c) => members.filter((m) => m.category === c)) },
+    { category: 'leadership', label: 'Leadership', members: LEAD.flatMap((c) => placed.filter((m) => m.category === c)) },
     ...TEAM_CATEGORIES.filter(([c]) => !LEAD.includes(c))
-      .map(([category, label]) => ({ category, label, members: members.filter((m) => m.category === category) })),
+      .map(([category, label]) => ({ category, label, members: placed.filter((m) => m.category === category) })),
   ].filter((g) => g.members.length);
   res.json({
     groups,
@@ -253,7 +258,7 @@ router.get('/team/:slug', asyncHandler(async (req, res) => {
   const m = await TeamMember.findOne({ active: true, $or: [{ slug }, { oldSlugs: slug }] })
     .select('name designation category department bio photo linkedin github slug card').lean();
   if (!m) throw new AppError('Member not found', 404);
-  const group = ['lead', 'vice_president'].includes(m.category) ? 'Chapter Leads' : (TEAM_CATEGORIES.find(([c]) => c === m.category)?.[1] || '');
+  const group = ['lead', 'vice_president'].includes(m.category) ? 'Leadership' : (TEAM_CATEGORIES.find(([c]) => c === m.category)?.[1] || '');
   const c = m.card || {};
   // Issued: the card design (the page marks the member verified). Revoked in the admin: only when it was revoked, so the
   // page (the card's QR address) can say so. Never issued: nothing. Card IDs and issue dates stay in the admin.

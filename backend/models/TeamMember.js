@@ -38,6 +38,8 @@ const teamSchema = new mongoose.Schema(
     photo: imageSchema,
     linkedin: String,
     github: String,
+    // A second place on the public Team page (e.g. the co-lead who also leads the Technical team): that group and the title shown there
+    secondary: { type: new mongoose.Schema({ category: { type: String, enum: TEAM_CATEGORIES.map(([k]) => k) }, designation: { type: String, trim: true, maxlength: 80 } }, { _id: false }), default: undefined },
     order: { type: Number, default: 0 },
     active: { type: Boolean, default: true },
     // Last admin-panel change, shown in the admin Team list. Full history is in TeamLog.

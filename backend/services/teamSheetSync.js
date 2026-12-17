@@ -63,8 +63,10 @@ const toDate = (s) => { // 16/12/2026 22:53:38 (day first, Pakistan time)
 // The two chapter leaders go in the "Chapter Leads" section above the teams: team "AWS" + Lead, or a Co-Lead role.
 const isCoLead = (text) => /co[\s-]?lead/i.test(text || '');
 const placement = (team, designation) => {
-  if (isCoLead(designation)) return { category: 'vice_president', designation: /tech/i.test(designation) ? 'Co-Lead & Technical Lead' : 'Co-Lead', order: 1 };
-  if (/^\s*aws\b/i.test(team || '') && isLead(designation)) return { category: 'lead', designation: 'Chapter Lead', order: 0 };
+  if (isCoLead(designation)) {
+    return { category: 'vice_president', designation: 'Co-Lead of AWS', order: 1, secondary: /tech/i.test(designation) ? { category: 'technical', designation: 'Lead of Technical Team' } : undefined };
+  }
+  if (/^\s*aws\b/i.test(team || '') && isLead(designation)) return { category: 'lead', designation: 'Lead of AWS', order: 0 };
   return null;
 };
 const isLead = (text) => /\blead\b/i.test(text || '');
@@ -84,6 +86,7 @@ export async function upsertTeamMember(d, submittedAt) {
   if (existing) {
     if (!submittedAt || submittedAt <= existing.updatedAt) return 'unchanged';
     Object.assign(existing, { category, designation: lead?.designation || wording(d.designation), order: lead ? lead.order : isLead(d.designation) ? 0 : (existing.order || 1), ...(d.bio && { bio: d.bio }), ...(links.linkedin && { linkedin: links.linkedin }), ...(links.github && { github: links.github }) });
+    if (lead?.secondary) existing.secondary = lead.secondary;
     if (photoUrl) existing.photo = { url: photoUrl };
     await existing.save();
     return 'updated';
@@ -91,7 +94,7 @@ export async function upsertTeamMember(d, submittedAt) {
   if (await RetiredSlug.exists({ slug: slugify(d.name) })) return 'deleted-earlier'; // an executive removed them: leave them out
   await TeamMember.create({
     name: d.name, category, designation: lead?.designation || wording(d.designation), order: lead ? lead.order : isLead(d.designation) ? 0 : 1, bio: d.bio || '',
-    linkedin: links.linkedin, github: links.github, ...(photoUrl && { photo: { url: photoUrl } }), active: publishNew(),
+    linkedin: links.linkedin, github: links.github, ...(photoUrl && { photo: { url: photoUrl } }), ...(lead?.secondary && { secondary: lead.secondary }), active: publishNew(),
   });
   return 'created';
 }

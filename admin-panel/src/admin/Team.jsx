@@ -21,7 +21,7 @@ const activityValue = (field, value) => (field === 'Group' ? teamGroupHistoryLab
 function prepareTeamMember(member) {
   if (member.category !== 'leadership') return member;
   // The public profile and Card Studio still use the stored category for President styling.
-  const isPresident = /^(president|chapter lead)$/i.test(member.designation.trim());
+  const isPresident = /^(president|lead of aws)$/i.test(member.designation.trim());
   return { ...member, category: isPresident ? 'lead' : 'vice_president' };
 }
 

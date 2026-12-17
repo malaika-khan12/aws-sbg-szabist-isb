@@ -87,7 +87,7 @@ export function TeamContent({ groupHeading: GroupHeading = 'h2', pillsInHeader =
       <article
         key={m._id}
         role="listitem"
-        className={`team-card relative flex h-full min-w-0 items-start gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm ${m.category === 'lead' ? 'team-card--lead' : ''}`}
+        className={`team-card relative flex h-full min-w-0 items-start gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm ${['lead', 'vice_president'].includes(m.category) ? 'team-card--lead' : ''}`}
         style={{
           opacity: 1,
           visibility: 'visible',

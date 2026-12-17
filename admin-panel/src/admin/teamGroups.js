@@ -17,6 +17,6 @@ export const teamCategoryRank = (category) => {
 
 // Historical activity contains both stored category keys and the old display labels.
 export const teamGroupHistoryLabel = (value) => {
-  if (['President', 'Chapter Lead', 'Co-Lead', 'Vice President & Executive', 'VP & Executive'].includes(value)) return 'Leadership';
+  if (['President', 'Lead of AWS', 'Co-Lead of AWS', 'Vice President & Executive', 'VP & Executive'].includes(value)) return 'Leadership';
   return teamGroup(value) === 'leadership' ? 'Leadership' : value;
 };
