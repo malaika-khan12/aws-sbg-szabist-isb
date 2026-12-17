@@ -1,60 +1,87 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Github, Linkedin } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Github, Linkedin } from 'lucide-react';
 import { useApi } from '../lib/hooks.js';
 import { fmtDate, img } from '../lib/format.js';
 import { scrollToElement } from '../lib/scroll.js';
 import { BtnLink, Initials, PageHero, Plate, Steps } from './ui.jsx';
 import { JoinSection, LEADERSHIP, teamCounts } from './parts.jsx';
 
-const LEADS = [
-  { name: 'Farhan Saeed', photo: '/eb/farhan.jpg', badge: 'AWS LEAD', note: 'Looks after all five teams: Technical, Media, Operations, Outreach and Events.' },
-  { name: 'Atif Ijaz', photo: '/eb/atif.jpg', badge: 'AWS CO-LEAD', note: 'Works with the lead across all five teams and keeps every build on track.' },
-];
-const PLAYERS = [
-  { name: 'Sher Ali', photo: '/eb/sher.jpg', team: 'MEDIA', group: 'Media team' },
-  { name: 'Atif Ijaz', photo: '/eb/atif.jpg', team: 'TECHNICAL', group: 'Technical team' },
-  { name: 'Imaan Tariq', photo: '/eb/imaan.jpg', team: 'OPERATIONS', group: 'Operations team' },
-  { name: 'Husnain Rizwan', photo: '/eb/husnain.jpg', team: 'OUTREACH', group: 'Outreach team' },
-  { name: 'Malik Zaeem', photo: '/eb/malik.jpg', team: 'EVENTS', group: 'Events team' },
-];
+// Photos we have for some members, matched by name. Anyone else uses their photo from the admin, or their initials.
+const PHOTOS = {
+  farhansaeed: '/eb/farhan.jpg', atifijaz: '/eb/atif.jpg', sherali: '/eb/sher.jpg',
+  imaantariq: '/eb/imaan.jpg', husnainrizwan: '/eb/husnain.jpg', malikzaeem: '/eb/malik.jpg',
+};
+// The AWS lead and co-lead keep their big Group Lead cards in the Leadership group
+const GROUP_LEADS = {
+  farhansaeed: { badge: 'AWS LEAD', note: 'Looks after all five teams: Technical, Media, Operations, Outreach and Events.' },
+  atifijaz: { badge: 'AWS CO-LEAD', note: 'Works with the lead across all five teams and keeps every build on track.' },
+};
 
 const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z]/g, '');
 
-/** A card that opens the member's page when the roster has them, and stays a plain card when it doesn't */
-function CardLink({ slug, className, children }) {
-  return slug ? <Link to={`/user/${slug}`} className={className} data-r>{children}</Link> : <article className={className} data-r>{children}</article>;
-}
-
 function Photo({ m }) {
   const [failed, setFailed] = useState(false);
+  const local = PHOTOS[norm(m.name)];
+  if (local) return <img src={local} alt="" loading="lazy" decoding="async" />;
   return m.photo?.url && !failed
     ? <img referrerPolicy="no-referrer" src={img(m.photo.url, 400)} alt="" loading="lazy" decoding="async" onError={() => setFailed(true)} />
     : <Initials name={m.name} />;
 }
 
-function Member({ m }) {
+function Links({ m }) {
+  if (!m.linkedin && !m.github) return null;
   return (
-    <article className="eb-member" data-r>
+    <div className="eb-links">
+      {m.linkedin && <a href={m.linkedin} target="_blank" rel="noopener noreferrer" aria-label={`${m.name} on LinkedIn`}><Linkedin className="h-5 w-5" /></a>}
+      {m.github && <a href={m.github} target="_blank" rel="noopener noreferrer" aria-label={`${m.name} on GitHub`}><Github className="h-5 w-5" /></a>}
+    </div>
+  );
+}
+
+const Name = ({ m }) => (m.slug ? <Link to={`/user/${m.slug}`}>{m.name}</Link> : m.name);
+
+/** The big Group Lead card, for the AWS lead and co-lead */
+function LeadCard({ m }) {
+  const lead = GROUP_LEADS[norm(m.name)] || {};
+  return (
+    <article className="eb-lead-card eb-card-link" data-r>
       <Photo m={m} />
-      <div className="min-w-0">
-        <h4><Link to={`/user/${m.slug}`}>{m.name}</Link></h4>
-        {m.designation && <p>{m.designation}</p>}
-        {(m.linkedin || m.github) && (
-          <div className="eb-links">
-            {m.linkedin && <a href={m.linkedin} target="_blank" rel="noopener noreferrer" aria-label={`${m.name} on LinkedIn`}><Linkedin className="h-5 w-5" /></a>}
-            {m.github && <a href={m.github} target="_blank" rel="noopener noreferrer" aria-label={`${m.name} on GitHub`}><Github className="h-5 w-5" /></a>}
-          </div>
-        )}
+      <div className="eb-lead-body">
+        <Plate>GROUP LEAD</Plate>
+        <h3><Name m={m} /></h3>
+        <p className="eb-badge-row"><span className="eb-badge">{lead.badge || String(m.designation || 'LEAD').toUpperCase()}</span> AWS Builder Group</p>
+        {(lead.note || m.bio) && <p className="eb-note">{lead.note || m.bio}</p>}
+        <Links m={m} />
       </div>
     </article>
   );
 }
 
-/** A team's members. On phones the cards sit in one row you swipe sideways, with a pixel bar showing how far along you are. */
-function SwipeRow({ children, count }) {
+/** Everyone else: the square photo card */
+function PlayerCard({ m, team }) {
+  const role = String(m.designation || '').trim();
+  const badge = /^co-?lead$/i.test(role) ? 'CO-LEAD' : /^lead$/i.test(role) ? 'LEAD' : 'MEMBER';
+  return (
+    <article className="eb-player eb-card-link" data-r>
+      <Photo m={m} />
+      <div className="eb-player-body">
+        <Plate>{team.toUpperCase()}</Plate>
+        <h3><Name m={m} /></h3>
+        <p className="eb-badge-row"><span className="eb-badge">{badge}</span> {team} team</p>
+        <Links m={m} />
+      </div>
+    </article>
+  );
+}
+
+/** A team's members in one row you swipe (phones, trackpads) or step through with the arrow buttons, with a pixel bar showing how far along you are. */
+function SwipeRow({ children, count, label }) {
   const rowRef = useRef(null);
   const barRef = useRef(null);
+  const ctlRef = useRef(null);
+  const prevRef = useRef(null);
+  const nextRef = useRef(null);
   useEffect(() => {
     const row = rowRef.current;
     const bar = barRef.current;
@@ -63,11 +90,13 @@ function SwipeRow({ children, count }) {
     const update = () => {
       frame = 0;
       const over = row.scrollWidth - row.clientWidth;
-      bar.parentElement.style.visibility = over > 4 ? 'visible' : 'hidden';
+      ctlRef.current.style.visibility = over > 4 ? 'visible' : 'hidden';
       if (over <= 4) return;
       const shown = row.clientWidth / row.scrollWidth;
       bar.style.width = `${shown * 100}%`;
       bar.style.transform = `translateX(${((row.scrollLeft / over) * (1 - shown) * 100) / shown}%)`;
+      prevRef.current.disabled = row.scrollLeft <= 4;
+      nextRef.current.disabled = row.scrollLeft >= over - 4;
     };
     const onScroll = () => { if (!frame) frame = requestAnimationFrame(update); };
     update();
@@ -76,10 +105,22 @@ function SwipeRow({ children, count }) {
     ro.observe(row);
     return () => { cancelAnimationFrame(frame); row.removeEventListener('scroll', onScroll); ro.disconnect(); };
   }, [count]);
+  const step = (dir) => {
+    const row = rowRef.current;
+    const card = row.firstElementChild;
+    const gap = parseFloat(getComputedStyle(row).columnGap) || 0;
+    const per = card ? card.getBoundingClientRect().width + gap : row.clientWidth;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    row.scrollBy({ left: dir * per * Math.max(1, Math.floor(row.clientWidth / per)), behavior: reduce ? 'auto' : 'smooth' });
+  };
   return (
     <>
-      <div ref={rowRef} className="eb-roster-grid">{children}</div>
-      <div className="eb-swipe" aria-hidden="true"><span ref={barRef} /></div>
+      <div ref={rowRef} className="eb-roster-grid" role="region" aria-label={label} tabIndex={-1}>{children}</div>
+      <div ref={ctlRef} className="eb-swipe-ctl">
+        <button ref={prevRef} type="button" className="eb-swipe-btn" onClick={() => step(-1)} aria-label={`Previous ${label}`}><ChevronLeft /></button>
+        <div className="eb-swipe" aria-hidden="true"><span ref={barRef} /></div>
+        <button ref={nextRef} type="button" className="eb-swipe-btn" onClick={() => step(1)} aria-label={`More ${label}`}><ChevronRight /></button>
+      </div>
     </>
   );
 }
@@ -90,12 +131,14 @@ const barsHeight = (bar) => (document.querySelector('header.eb-nav')?.getBoundin
 /** The team switcher: stays pinned under the site bar while you scroll the roster, and lights up the team you're looking at */
 function TeamTabs({ groups }) {
   const barRef = useRef(null);
+  const lockRef = useRef(null); // the team you tapped stays lit while the page glides there, until you scroll yourself
   const [on, setOn] = useState(groups[0]?.category);
 
   useEffect(() => {
     let raf = 0;
     const check = () => {
       raf = 0;
+      if (lockRef.current) return;
       const line = barsHeight(barRef.current) + 40;
       let current = groups[0]?.category;
       groups.forEach((g) => {
@@ -110,10 +153,20 @@ function TeamTabs({ groups }) {
       setOn(current);
     };
     const onScroll = () => { if (!raf) raf = requestAnimationFrame(check); };
+    // if you scroll yourself mid-glide, the bar follows you again
+    const takeOver = () => { if (lockRef.current) { lockRef.current = null; onScroll(); } };
     check();
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll);
-    return () => { cancelAnimationFrame(raf); window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll); };
+    window.addEventListener('wheel', takeOver, { passive: true });
+    window.addEventListener('touchstart', takeOver, { passive: true });
+    window.addEventListener('keydown', takeOver);
+    window.addEventListener('pointerdown', takeOver);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll);
+      window.removeEventListener('wheel', takeOver); window.removeEventListener('touchstart', takeOver); window.removeEventListener('keydown', takeOver); window.removeEventListener('pointerdown', takeOver);
+    };
   }, [groups]);
 
   // on a phone the bar scrolls sideways, so keep the lit team in view
@@ -127,6 +180,7 @@ function TeamTabs({ groups }) {
     const el = document.getElementById(`team-${category}`);
     if (!el) return;
     e.preventDefault();
+    lockRef.current = category;
     setOn(category);
     scrollToElement(el, { offset: barsHeight(barRef.current) + 16 });
   };
@@ -148,8 +202,6 @@ export default function TeamPage() {
   const { hash } = useLocation();
   const groups = data?.groups || [];
   const counts = teamCounts(data);
-  const slugs = {};
-  groups.forEach((g) => g.members.forEach((m) => { slugs[norm(m.name)] ||= m.slug; }));
   const rec = data?.recruitment;
 
   // "Technical Team" on the home page lands here and brings that team's roster into view
@@ -166,33 +218,6 @@ export default function TeamPage() {
     <>
       <PageHero plate="CHARACTER SELECT" title="Meet the team." intro="The students who run AWS SBG SZABIST. Two group leads look after the whole group, and each of the five teams has its own lead." />
 
-      <section className="eb-section eb-dark eb-tight" aria-label="Group and team leads">
-        <div className="eb-wrap">
-          <div className="eb-leads">
-            {LEADS.map((l) => (
-              <CardLink key={l.name} slug={slugs[norm(l.name)]} className="eb-lead-card">
-                <img src={l.photo} alt={l.name} loading="lazy" />
-                <div className="eb-lead-body">
-                  <Plate>GROUP LEAD</Plate>
-                  <h3>{l.name}</h3>
-                  <p className="eb-badge-row"><span className="eb-badge">{l.badge}</span> AWS Builder Group</p>
-                  <p className="eb-note">{l.note}</p>
-                </div>
-              </CardLink>
-            ))}
-          </div>
-          <div className="eb-players">
-            {PLAYERS.map((p) => (
-              <CardLink key={p.team} slug={slugs[norm(p.name)]} className="eb-player">
-                <img src={p.photo} alt={p.name} loading="lazy" />
-                <div className="eb-player-body"><Plate>{p.team}</Plate><h3>{p.name}</h3><p className="eb-badge-row"><span className="eb-badge">LEAD</span> {p.group}</p></div>
-              </CardLink>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <Steps n={1} />
 
       <section className="eb-section" aria-labelledby="roster-title">
         <div className="eb-wrap">
@@ -223,7 +248,9 @@ export default function TeamPage() {
                     <h3 id={`team-${g.category}-title`}>{g.label}</h3>
                     {!LEADERSHIP.includes(g.category) && <span className="eb-tag">{g.members.length} {g.members.length === 1 ? 'MEMBER' : 'MEMBERS'}</span>}
                   </div>
-                  <SwipeRow count={g.members.length}>{g.members.map((m) => <Member key={m._id} m={m} />)}</SwipeRow>
+                  {LEADERSHIP.includes(g.category)
+                    ? <div className="eb-leads eb-roster-leads">{g.members.map((m) => <LeadCard key={m._id} m={m} />)}</div>
+                    : <SwipeRow count={g.members.length} label={`${g.label} members`}>{g.members.map((m) => <PlayerCard key={m._id} m={m} team={g.label.replace(/\s*team$/i, '')} />)}</SwipeRow>}
                 </section>
               ))}
             </div>
