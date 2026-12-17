@@ -231,17 +231,34 @@ a.eb-tile:hover, .eb-tile:hover { transform: translate(-3px, -3px); box-shadow: 
 .eb-roster-head { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; border-bottom: 3px solid var(--sh); padding-bottom: 14px; }
 .eb-roster-head h3 { font-family: var(--display); font-weight: 800; font-size: 28px; }
 .eb-roster-head .eb-tag { margin-left: auto; }
-.eb-roster-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-top: 24px; }
-.eb-member { position: relative; display: grid; grid-template-columns: 72px 1fr; gap: 14px; align-items: center; padding: 14px; background: var(--card, var(--deep)); border: 3px solid var(--purple); box-shadow: 5px 5px 0 var(--sh); transition: transform .2s var(--ease), box-shadow .2s var(--ease); }
-.eb-member:hover { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 var(--orange); }
-.eb-member img, .eb-member .eb-initials { width: 72px; height: 72px; object-fit: cover; font-size: 22px; }
-.eb-member h4 { font-weight: 700; font-size: 17px; line-height: 1.25; }
-.eb-member h4 a { color: var(--ink); text-decoration: none; }
-.eb-member h4 a::after { content: ""; position: absolute; inset: 0; }
-.eb-member p { font-size: 14px; color: var(--muted); margin-top: 2px; }
-.eb-member .eb-links { display: flex; gap: 10px; margin-top: 6px; position: relative; z-index: 1; }
-.eb-member .eb-links a { color: var(--lilac); }
-.eb-member .eb-links a:hover { color: var(--amber); }
+/* each team is one row of square photo cards you swipe or scroll sideways */
+.eb-roster-leads { margin-top: 24px; }
+.eb-roster-grid {
+  display: flex; gap: 24px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
+  margin: 24px calc(50% - 50vw) 0; padding: 4px calc(50vw - 50%) 16px; scroll-padding-inline: max(var(--gutter), (100vw - var(--wrap)) / 2);
+}
+.eb-roster-grid::-webkit-scrollbar { display: none; }
+.eb-roster-grid .eb-player { flex: 0 0 272px; scroll-snap-align: start; }
+.eb-card-link { position: relative; }
+.eb-card-link h3 a { color: var(--ink); text-decoration: none; }
+.eb-card-link h3 a::after { content: ""; position: absolute; inset: 0; }
+.eb-card-link h3 a:focus-visible { outline: none; }
+.eb-card-link:has(h3 a:focus-visible) { outline: 3px solid var(--orange); outline-offset: 3px; }
+.eb-card-link .eb-links { display: flex; gap: 12px; position: relative; z-index: 1; }
+.eb-card-link .eb-links a { color: var(--lilac); }
+.eb-card-link .eb-links a:hover { color: var(--amber); }
+.eb-lead-card.eb-card-link { transition: transform .25s var(--ease), box-shadow .25s var(--ease); }
+.eb-lead-card.eb-card-link:hover { transform: translate(-3px, -3px); box-shadow: 11px 11px 0 var(--orange); }
+.eb-swipe-ctl { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
+.eb-swipe-btn {
+  flex: none; display: grid; place-items: center; width: 44px; height: 40px; cursor: pointer;
+  background: var(--card, var(--deep)); color: var(--ink); border: 3px solid var(--purple); box-shadow: 4px 4px 0 var(--sh);
+  transition: transform .15s var(--ease), box-shadow .15s var(--ease), background .15s;
+}
+.eb-swipe-btn:hover:not(:disabled) { background: var(--orange); color: var(--night); }
+.eb-swipe-btn:active:not(:disabled) { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--sh); }
+.eb-swipe-btn:disabled { opacity: .35; cursor: default; }
+.eb-swipe-btn svg { width: 20px; height: 20px; }
 .eb-team-tabs {
   position: sticky; top: 88px; z-index: 20; display: flex; flex-wrap: wrap; gap: 10px; margin-top: 40px;
   padding: 12px; background: var(--base); border: 3px solid var(--purple); box-shadow: 6px 6px 0 var(--sh);
@@ -414,7 +431,6 @@ a.eb-sp-card:hover { transform: translate(-3px, -3px); box-shadow: 9px 9px 0 var
   .eb-leads { grid-template-columns: 1fr; }
   .eb-players { grid-template-columns: repeat(3, 1fr); }
   .eb-stages, .eb-grid-3, .eb-sp-grid { grid-template-columns: 1fr 1fr; }
-  .eb-roster-grid { grid-template-columns: repeat(2, 1fr); }
   .eb-contact-grid { grid-template-columns: 1fr; }
   .eb-partner-body { flex-direction: column; align-items: flex-start; }
   .eb-nav-links > a:not(.eb-btn) { padding: 8px 6px 14px; font-size: 13px; }
@@ -497,8 +513,7 @@ a.eb-sp-card:hover { transform: translate(-3px, -3px); box-shadow: 9px 9px 0 var
   .eb-stats > div { min-height: 0; padding: 20px; }
   .eb-stats dt { font-size: 40px; }
   .eb-stats dt.eb-word { font-size: 24px; }
-  .eb-grid-3, .eb-stages, .eb-tiles, .eb-sp-grid, .eb-roster-grid { grid-template-columns: 1fr; gap: 20px; margin-top: 28px; }
-  .eb-roster-grid { margin-top: 20px; gap: 16px; }
+  .eb-grid-3, .eb-stages, .eb-tiles, .eb-sp-grid { grid-template-columns: 1fr; gap: 20px; margin-top: 28px; }
   .eb-lead-card { grid-template-columns: 1fr; }
   .eb-lead-card img { aspect-ratio: 4 / 3; height: auto; object-position: center 20%; }
   .eb-lead-body { padding: 22px; }
@@ -582,7 +597,8 @@ html.eb-day .eb-theme:hover { box-shadow: 6px 6px 0 #1D0650; }
 .eb-nav-links > .eb-theme-desk { margin-left: 16px; }
 .eb-nav-links > .eb-theme-desk + .eb-nav-join { margin-left: 16px; }
 .eb-theme-phone { display: none; }
-.eb-swipe { display: none; }
+.eb-swipe { position: relative; flex: 1; height: 10px; background: var(--panel); border: 2px solid var(--purple); overflow: hidden; }
+.eb-swipe span { position: absolute; inset: 0 auto 0 0; width: 30%; background: var(--orange); }
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 ::view-transition-new(root) { animation: eb-wipe .6s steps(12) both; }
 @keyframes eb-wipe { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
@@ -594,18 +610,10 @@ html.eb-day .eb-theme:hover { box-shadow: 6px 6px 0 #1D0650; }
   .eb-theme-desk { display: none; }
   .eb-theme-phone { display: grid; order: 1; width: 38px; height: 38px; }
   .eb-menu-btn { order: 2; }
-  /* Team on phones: each team is one row of tall cards you swipe sideways */
-  .eb-roster-grid {
-    display: flex; gap: 14px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory;
-    margin: 20px calc(var(--gutter) * -1) 0; padding: 4px var(--gutter) 14px; scroll-padding-inline: var(--gutter); scrollbar-width: none;
-  }
-  .eb-roster-grid::-webkit-scrollbar { display: none; }
-  .eb-roster-grid .eb-member { flex: 0 0 min(66vw, 250px); grid-template-columns: 1fr; align-items: start; gap: 12px; padding: 10px; scroll-snap-align: start; }
-  .eb-roster-grid .eb-member img, .eb-roster-grid .eb-member .eb-initials { width: 100%; height: auto; aspect-ratio: 1 / 1; font-size: 40px; }
-  .eb-roster-grid .eb-member h4 { font-size: 19px; }
-  .eb-roster-grid .eb-member > div { padding: 0 4px 4px; }
-  .eb-swipe { display: block; position: relative; height: 10px; margin-top: 4px; background: var(--panel); border: 2px solid var(--purple); overflow: hidden; }
-  .eb-swipe span { position: absolute; inset: 0 auto 0 0; width: 30%; background: var(--orange); }
+  /* Team on phones: the rows run edge to edge and you swipe them; the arrow buttons are for mouse users */
+  .eb-roster-grid { gap: 14px; margin-top: 20px; padding-bottom: 14px; }
+  .eb-roster-grid .eb-player { flex: 0 0 min(66vw, 250px); }
+  .eb-swipe-btn { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
