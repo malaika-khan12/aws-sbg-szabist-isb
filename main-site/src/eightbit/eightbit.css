@@ -491,8 +491,12 @@ a.eb-sp-card:hover { transform: translate(-3px, -3px); box-shadow: 9px 9px 0 var
   .eb-pagehero + .eb-section, .eb-pagehero + .eb-section.eb-tight { padding-top: 24px; }
   .eb-pagehero h1 { font-size: 40px; text-shadow: 4px 4px 0 var(--night); }
   .eb-pagehero .eb-lead { font-size: 17px; }
-  .eb-next-row { flex-wrap: wrap; gap: 12px 16px; padding-top: 24px; padding-bottom: 28px; }
+  .eb-next-row { flex-wrap: wrap; gap: 14px 16px; padding-top: 56px; padding-bottom: 36px; }
   .eb-next-row .eb-btn { margin-left: 0; }
+  /* phones: a taller next-event strip that grows upward, taking room from the empty sky at the bottom of the hero */
+  .eb-next-row .eb-plate { font-size: 15px; padding: 9px 13px 8px; }
+  .eb-next-title { font-size: 25px; line-height: 1.25; }
+  .eb-hero .eb-hero-band { aspect-ratio: auto; margin-top: 0; height: max(120px, calc(66.667vw - 36px)); }
 
   .eb-section { padding: 48px 0 56px; }
   .eb-section.eb-tight { padding-top: 32px; }

@@ -3,6 +3,7 @@ import { Link, Navigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Check, Copy, Expand, Github, Linkedin, ShieldAlert, ShieldCheck, ShieldOff, X } from 'lucide-react';
 import { useApi } from '../lib/hooks.js';
 import { img, initials } from '../lib/format.js';
+import { localPhoto } from '../eightbit/photos.js';
 import { ErrorState, Skeleton } from '../components/ui.jsx';
 import { useCard } from '../cards/useCard.js';
 import NotFound from './NotFound.jsx';
@@ -25,9 +26,11 @@ const Detail = ({ label, children }) => (
   <div className="min-w-0 border-t border-slate-200 pt-3"><dt className="text-xs text-ink-500">{label}</dt><dd className="mt-0.5 break-words font-semibold text-ink">{children}</dd></div>
 );
 
-// The member's photo, or their initials when there is none or it doesn't load (e.g. a Drive file that isn't shared publicly)
+// The member's photo (the same one their team card shows), or their initials when there is none or it doesn't load (e.g. a Drive file that isn't shared publicly)
 function ProfilePhoto({ m }) {
   const [failed, setFailed] = useState(false);
+  const local = localPhoto(m.name);
+  if (local) return <img src={local} alt="" className="member-photo h-24 w-24 rounded-full object-cover object-top ring-4 ring-azure/20" />;
   return m.photo?.url && !failed
     ? <img referrerPolicy="no-referrer" src={img(m.photo.url, 400)} alt="" onError={() => setFailed(true)} className="member-photo h-24 w-24 rounded-full object-cover ring-4 ring-azure/20" />
     : <span className="grid h-24 w-24 place-items-center rounded-full bg-azure-50 text-2xl font-bold text-azure">{initials(m.name)}</span>;

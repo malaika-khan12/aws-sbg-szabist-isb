@@ -6,21 +6,16 @@ import { fmtDate, img } from '../lib/format.js';
 import { scrollToElement } from '../lib/scroll.js';
 import { BtnLink, Initials, PageHero, Plate, Steps } from './ui.jsx';
 import { JoinSection, LEADERSHIP, teamCounts } from './parts.jsx';
+import { localPhoto, norm } from './photos.js';
 
-// Photos we have for some members, matched by the start of their name (so "Malik Zaeem Ur Rehman" finds Malik's). Anyone else uses their photo from the admin, or their initials.
-const PHOTOS = {
-  farhansaeed: '/eb/farhan.jpg', atifijaz: '/eb/atif.jpg', sherali: '/eb/sher.jpg',
-  imaantariq: '/eb/imaan.jpg', husnainrizwan: '/eb/husnain.jpg', malikzaeem: '/eb/malik.jpg',
-};
 // The AWS lead and co-lead get their AWS badge on their card
 const GROUP_LEADS = { farhansaeed: { badge: 'AWS LEAD' }, atifijaz: { badge: 'AWS CO-LEAD' } };
 
-const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z]/g, '');
 
 function Photo({ m }) {
   const [failed, setFailed] = useState(false);
-  const n = norm(m.name);
-  const local = PHOTOS[Object.keys(PHOTOS).find((k) => n.startsWith(k))];
+  // a photo we have for them first, then their photo from the admin, then their initials
+  const local = localPhoto(m.name);
   if (local) return <img src={local} alt="" width="640" height="800" loading="lazy" decoding="async" />;
   return m.photo?.url && !failed
     ? <img referrerPolicy="no-referrer" src={img(m.photo.url, 400)} alt="" loading="lazy" decoding="async" onError={() => setFailed(true)} />
