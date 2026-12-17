@@ -6,6 +6,7 @@ import { setBrowserChrome } from '../lib/chrome.js';
 import { useSite } from '../lib/site.jsx';
 import { headerHeight, scrollToElement } from '../lib/scroll.js';
 import { JoinLink, still, useEightBitMotion } from './ui.jsx';
+import Intro8, { shouldPlayIntro8 } from './Intro8.jsx';
 
 const TABS = [['/', 'Home'], ['/events', 'Events'], ['/team', 'Team'], ['/sponsors', 'Sponsors'], ['/contact', 'Contact']];
 
@@ -228,6 +229,7 @@ export default function EightBitLayout() {
   const { pathname } = useLocation();
   const [day, toggleTheme] = useTheme();
   useEightBitMotion(pathname);
+  const [splash, setSplash] = useState(() => shouldPlayIntro8(pathname));
 
   // Browser tab shows the page: "Team · AWS SBG SZABIST". The homepage keeps the site title.
   useEffect(() => {
@@ -270,6 +272,7 @@ export default function EightBitLayout() {
   const inner = tabFor(pathname) === -1 || /^\/(events|user)\/./.test(pathname);
   return (
     <div className="eb-site">
+      {splash && <Intro8 onDone={() => setSplash(false)} />}
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:bg-white focus:px-3 focus:py-2 focus:text-black">Skip to content</a>
       <Header pathname={pathname} day={day} onToggle={toggleTheme} />
       <main id="main" tabIndex={-1} className="outline-none">
