@@ -22,8 +22,8 @@ export const ROLE_PERMISSIONS = {
 
 // Order here = order of groups on the public Team page
 export const TEAM_CATEGORIES = [
-  ['lead', 'President'],
-  ['vice_president', 'Vice President & Executive'],
+  ['lead', 'Chapter Lead'],
+  ['vice_president', 'Co-Lead'],
   ['technical', 'Technical Team'],
   ['events', 'Events Team'],
   ['operations', 'Operations Team'],

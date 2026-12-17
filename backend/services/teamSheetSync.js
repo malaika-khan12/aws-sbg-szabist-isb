@@ -60,6 +60,13 @@ const toDate = (s) => { // 16/12/2026 22:53:38 (day first, Pakistan time)
 };
 
 // Public wording: a lead is just "Lead", everyone else "Core Team Member". Leads are listed first in their team.
+// The two chapter leaders go in the "Chapter Leads" section above the teams: team "AWS" + Lead, or a Co-Lead role.
+const isCoLead = (text) => /co[\s-]?lead/i.test(text || '');
+const placement = (team, designation) => {
+  if (isCoLead(designation)) return { category: 'vice_president', designation: /tech/i.test(designation) ? 'Co-Lead & Technical Lead' : 'Co-Lead', order: 1 };
+  if (/^\s*aws\b/i.test(team || '') && isLead(designation)) return { category: 'lead', designation: 'Chapter Lead', order: 0 };
+  return null;
+};
 const isLead = (text) => /\blead\b/i.test(text || '');
 const wording = (text) => (isLead(text) ? 'Lead' : 'Core Team Member');
 
@@ -71,18 +78,19 @@ export async function upsertTeamMember(d, submittedAt) {
   const links = { linkedin: d.linkedin || '', github: d.github || '' };
   assertSafeUrls(links);
   const photoUrl = drivePhoto(d.photoUrl);
-  const category = categoryFor(d.team, d.designation);
+  const lead = placement(d.team, d.designation);
+  const category = lead?.category || categoryFor(d.team, d.designation);
   const existing = await TeamMember.findOne({ name: new RegExp(`^\\s*${escapeRe(d.name)}\\s*$`, 'i') });
   if (existing) {
     if (!submittedAt || submittedAt <= existing.updatedAt) return 'unchanged';
-    Object.assign(existing, { category, designation: wording(d.designation), order: isLead(d.designation) ? 0 : (existing.order || 1), ...(d.bio && { bio: d.bio }), ...(links.linkedin && { linkedin: links.linkedin }), ...(links.github && { github: links.github }) });
+    Object.assign(existing, { category, designation: lead?.designation || wording(d.designation), order: lead ? lead.order : isLead(d.designation) ? 0 : (existing.order || 1), ...(d.bio && { bio: d.bio }), ...(links.linkedin && { linkedin: links.linkedin }), ...(links.github && { github: links.github }) });
     if (photoUrl) existing.photo = { url: photoUrl };
     await existing.save();
     return 'updated';
   }
   if (await RetiredSlug.exists({ slug: slugify(d.name) })) return 'deleted-earlier'; // an executive removed them: leave them out
   await TeamMember.create({
-    name: d.name, category, designation: wording(d.designation), order: isLead(d.designation) ? 0 : 1, bio: d.bio || '',
+    name: d.name, category, designation: lead?.designation || wording(d.designation), order: lead ? lead.order : isLead(d.designation) ? 0 : 1, bio: d.bio || '',
     linkedin: links.linkedin, github: links.github, ...(photoUrl && { photo: { url: photoUrl } }), active: publishNew(),
   });
   return 'created';
