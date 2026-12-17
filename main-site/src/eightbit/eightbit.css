@@ -272,7 +272,7 @@ a.eb-tile:hover, .eb-tile:hover { transform: translate(-3px, -3px); box-shadow: 
 .eb-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-top: 40px; }
 .eb-seg { display: inline-flex; border: 3px solid var(--purple); box-shadow: 4px 4px 0 var(--sh); background: var(--base); }
 .eb-seg button { font-family: var(--pixel); font-size: 13px; letter-spacing: .04em; color: var(--lilac); background: transparent; border: 0; padding: 11px 16px 10px; cursor: pointer; }
-.eb-seg button[aria-selected="true"] { background: var(--orange); color: var(--night); }
+.eb-seg button[aria-pressed="true"] { background: var(--orange); color: var(--night); }
 .eb-input, .eb-select {
   font: 400 16px/1.4 var(--text); color: var(--ink); background: var(--base); border: 2px solid var(--purple);
   padding: 11px 14px; border-radius: 0; transition: border-color .2s ease, box-shadow .2s var(--ease);
@@ -553,7 +553,7 @@ html.eb-day .eb-site {
 }
 html.eb-day body.eb-body, html.eb-day .eb-footer { background: #F7F2FF; }
 html.eb-day .eb-section.eb-dark { background: rgb(247 242 255 / .7); }
-html.eb-day .eb-btn-primary, html.eb-day .eb-plate-fill, html.eb-day .eb-badge, html.eb-day .eb-seg button[aria-selected="true"],
+html.eb-day .eb-btn-primary, html.eb-day .eb-plate-fill, html.eb-day .eb-badge, html.eb-day .eb-seg button[aria-pressed="true"],
 html.eb-day .eb-team-tabs a.eb-tag.eb-on, html.eb-day a.eb-tag:hover { color: #0E0322; }
 html.eb-day .eb-window { border-color: var(--purple); box-shadow: 8px 8px 0 var(--sh); }
 html.eb-day .eb-window .eb-titlebar { background: #EFE5FF; }
