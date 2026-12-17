@@ -108,9 +108,9 @@ export default function EventsPage() {
       <section className="eb-section eb-dark eb-tight" aria-label={past ? 'Past events' : 'Upcoming events'}>
         <div className="eb-wrap">
           <div className="eb-toolbar">
-            <div className="eb-seg" role="tablist" aria-label="Which events">
+            <div className="eb-seg" role="group" aria-label="Show events">
               {[['upcoming', 'UPCOMING'], ['completed', 'PAST']].map(([k, l]) => (
-                <button key={k} type="button" role="tab" aria-selected={phase === k} onClick={() => pick(k)}>{l}</button>
+                <button key={k} type="button" aria-pressed={phase === k} onClick={() => pick(k)}>{l}</button>
               ))}
             </div>
             <select className="eb-select" value={category} onChange={(e) => { setCategory(e.target.value); setPage(1); }} aria-label="Category">
