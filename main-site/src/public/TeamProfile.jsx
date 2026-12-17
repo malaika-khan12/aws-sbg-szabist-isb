@@ -25,6 +25,14 @@ const Detail = ({ label, children }) => (
   <div className="min-w-0 border-t border-slate-200 pt-3"><dt className="text-xs text-ink-500">{label}</dt><dd className="mt-0.5 break-words font-semibold text-ink">{children}</dd></div>
 );
 
+// The member's photo, or their initials when there is none or it doesn't load (e.g. a Drive file that isn't shared publicly)
+function ProfilePhoto({ m }) {
+  const [failed, setFailed] = useState(false);
+  return m.photo?.url && !failed
+    ? <img referrerPolicy="no-referrer" src={img(m.photo.url, 400)} alt="" onError={() => setFailed(true)} className="member-photo h-24 w-24 rounded-full object-cover ring-4 ring-azure/20" />
+    : <span className="grid h-24 w-24 place-items-center rounded-full bg-azure-50 text-2xl font-bold text-azure">{initials(m.name)}</span>;
+}
+
 function CopyLink() {
   const [done, setDone] = useState(false);
   const copy = async () => {
@@ -84,8 +92,7 @@ export default function TeamProfile() {
               )}
               <div className="mt-4 flex items-center gap-4">
                 <div className="shrink-0">
-                  {m.photo?.url ? <img referrerPolicy="no-referrer" src={img(m.photo.url, 400)} alt="" className="member-photo h-24 w-24 rounded-full object-cover ring-4 ring-azure/20" />
-                    : <span className="grid h-24 w-24 place-items-center rounded-full bg-azure-50 text-2xl font-bold text-azure">{initials(m.name)}</span>}
+                  <ProfilePhoto m={m} />
                 </div>
                 <div className="min-w-0">
                   <h1 className="break-words font-display text-3xl font-bold leading-tight text-ink sm:text-4xl">{m.name}</h1>

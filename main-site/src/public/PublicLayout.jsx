@@ -229,7 +229,7 @@ export default function PublicLayout() {
             </div>
           )}
         </div>
-        <div className="border-t border-white/10 py-4 text-center text-xs text-slate-500">© {new Date().getFullYear()} {g.chapterName || 'AWS SBG SZABIST'}. Not an official AWS website. AWS and the AWS logo are trademarks of Amazon.com, Inc.</div>
+        <div className="border-t border-white/10 py-4 text-center text-xs text-slate-500">© {new Date().getFullYear()} {g.chapterName || 'AWS SBG SZABIST'}.</div>
       </footer>
     </div>
   );

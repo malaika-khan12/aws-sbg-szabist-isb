@@ -104,7 +104,7 @@ a.eb-tag:hover { background: var(--orange); color: var(--night); }
 .eb-brand b { font-weight: 400; font-size: 24px; letter-spacing: .02em; }
 .eb-brand i { font-style: normal; font-size: 15px; letter-spacing: .06em; color: var(--lilac); }
 .eb-nav-links { position: relative; display: flex; align-items: center; gap: 8px; }
-.eb-nav-links > a:not(.eb-btn) { position: relative; text-decoration: none; color: var(--soft); font-size: 17px; padding: 8px 12px 14px; transition: color .25s ease; }
+.eb-nav-links > a:not(.eb-btn) { position: relative; text-decoration: none; color: var(--soft); font-family: var(--pixel); font-size: 19px; letter-spacing: .02em; padding: 8px 12px 14px; transition: color .25s ease; }
 .eb-nav-links > a:not(.eb-btn):hover, .eb-nav-links > a.eb-active { color: var(--amber); }
 .eb-smile { position: absolute; left: 0; top: 0; height: 14px; width: 40px; pointer-events: none; opacity: 0; transition: left .38s var(--ease), width .38s var(--ease), top .38s var(--ease), opacity .2s ease; }
 .eb-smile.eb-ready { opacity: 1; }
@@ -393,6 +393,13 @@ a.eb-sp-card:hover { transform: translate(-3px, -3px); box-shadow: 9px 9px 0 var
 .eb-site .eb-inner .rounded-xl, .eb-site .eb-inner .rounded-2xl, .eb-site .eb-inner .rounded-lg { border-radius: 0; }
 
 /* ---------- tablet ---------- */
+/* the pixel tab labels are wide, so they step down a little on smaller laptops */
+@media (max-width: 1400px) {
+  .eb-nav-links > a:not(.eb-btn) { font-size: 17px; padding: 8px 9px 14px; }
+}
+@media (max-width: 1300px) {
+  .eb-nav-links > a:not(.eb-btn) { font-size: 15px; padding: 8px 7px 14px; }
+}
 @media (max-width: 1180px) {
   .eb-site { --gutter: 40px; }
   .eb-brand b { font-size: 19px; }
@@ -410,8 +417,12 @@ a.eb-sp-card:hover { transform: translate(-3px, -3px); box-shadow: 9px 9px 0 var
   .eb-roster-grid { grid-template-columns: repeat(2, 1fr); }
   .eb-contact-grid { grid-template-columns: 1fr; }
   .eb-partner-body { flex-direction: column; align-items: flex-start; }
-  .eb-nav-links > a:not(.eb-btn) { padding: 8px 8px 14px; font-size: 16px; }
+  .eb-nav-links > a:not(.eb-btn) { padding: 8px 6px 14px; font-size: 13px; }
   .eb-nav-join { margin-left: 8px; }
+}
+
+@media (max-width: 1024px) and (min-width: 861px) {
+  .eb-nav-links > a:not(.eb-btn) { font-size: 12px; padding: 8px 5px 14px; }
 }
 
 /* ---------- phone ---------- */
