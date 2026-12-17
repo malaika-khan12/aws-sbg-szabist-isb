@@ -261,6 +261,11 @@ a.eb-tile:hover, .eb-tile:hover { transform: translate(-3px, -3px); box-shadow: 
 }
 .eb-team-tabs .eb-tag { scroll-margin: 12px; }
 .eb-team-tabs a.eb-tag.eb-on { background: var(--orange); color: var(--night); }
+/* on wider screens the bar hugs its buttons, a little larger, and sits in the middle */
+@media (min-width: 861px) {
+  .eb-team-tabs { width: fit-content; max-width: 100%; margin-left: auto; margin-right: auto; justify-content: center; gap: 14px; padding: 14px 16px; }
+  .eb-team-tabs .eb-tag { font-size: 14px; padding: 9px 16px 8px; }
+}
 
 /* events */
 .eb-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-top: 40px; }
