@@ -50,7 +50,7 @@ function PlayerCard({ m, team, leaders }) {
       <div className="eb-player-body">
         <Plate>{team.toUpperCase()}</Plate>
         <h3><Name m={m} /></h3>
-        <p className="eb-badge-row"><span className="eb-badge">{badge}</span> {lead ? 'AWS Builder Group' : `${team} team`}</p>
+        <p className="eb-badge-row">{lead ? <span className="eb-badge eb-badge-lead">{badge}</span> : <><span className="eb-badge">{badge}</span> {`${team} team`}</>}</p>
         <Links m={m} />
       </div>
     </article>
