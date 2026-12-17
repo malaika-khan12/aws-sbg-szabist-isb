@@ -219,7 +219,7 @@ a.eb-tile:hover, .eb-tile:hover { transform: translate(-3px, -3px); box-shadow: 
 .eb-players { display: grid; grid-template-columns: repeat(5, 1fr); gap: 24px; margin-top: 48px; }
 .eb-player { background: var(--card, var(--deep)); border: 3px solid var(--purple); box-shadow: 6px 6px 0 var(--sh); transition: transform .25s var(--ease), box-shadow .25s var(--ease); color: var(--ink); text-decoration: none; display: block; }
 .eb-player:hover { transform: translate(-3px, -3px); box-shadow: 9px 9px 0 var(--orange); }
-.eb-player img, .eb-player .eb-initials { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+.eb-player img, .eb-player .eb-initials { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; object-position: center top; }
 .eb-initials { display: grid; place-items: center; background: var(--panel); font-family: var(--pixel); font-size: 40px; color: var(--lilac); }
 .eb-player-body { padding: 18px; display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
 .eb-player-body h3 { font-size: 22px; line-height: 1.2; font-weight: 700; }
