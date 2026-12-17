@@ -82,7 +82,7 @@ function useSmile(linksRef, smileRef, index) {
   useEffect(() => () => clearTimeout(timer.current), []);
 }
 
-const CHROME = { day: '#EDE3FF', night: '#1D0650' };
+const CHROME = { day: '#F7F2FF', night: '#1D0650' };
 const isDay = () => document.documentElement.classList.contains('eb-day');
 
 /** Day or night. The page starts in whatever the head script chose (a saved choice, or the device's own setting). */
@@ -112,11 +112,11 @@ function useTheme() {
   return [day, toggle];
 }
 
-const SUN = ['..X..X..X..', '...........', 'X..XXXXX..X', '..XXXXXXX..', '..XXXXXXX..', 'X.XXXXXXX.X', '..XXXXXXX..', '..XXXXXXX..', 'X..XXXXX..X', '...........', '..X..X..X..'];
-const MOON = ['...XXXX....', '.XXXXX.....', '.XXXX......', 'XXXX.......', 'XXXX.......', 'XXXX.......', 'XXXX.......', 'XXXXX......', '.XXXXXX..X.', '.XXXXXXXXX.', '...XXXXX...'];
+const SUN = ['X..X..X', '..XXX..', '.XXXXX.', 'XXXXXXX', '.XXXXX.', '..XXX..', 'X..X..X'];
+const MOON = ['..XXX..', '.XX....', 'XX.....', 'XX.....', 'XX.....', '.XX..X.', '..XXX..'];
 function Pixels({ rows, color }) {
   const d = rows.flatMap((r, y) => [...r].map((c, x) => (c === 'X' ? `M${x} ${y}h1v1h-1z` : ''))).join('');
-  return <svg viewBox="0 0 11 11" aria-hidden="true" shapeRendering="crispEdges"><path d={d} fill={color} /></svg>;
+  return <svg viewBox="0 0 7 7" aria-hidden="true" shapeRendering="crispEdges"><path d={d} fill={color} /></svg>;
 }
 
 /** Square retro button: a pixel moon by night, a pixel sun by day. */

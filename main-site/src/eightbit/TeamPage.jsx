@@ -29,7 +29,7 @@ function CardLink({ slug, className, children }) {
 function Photo({ m }) {
   const [failed, setFailed] = useState(false);
   return m.photo?.url && !failed
-    ? <img referrerPolicy="no-referrer" src={img(m.photo.url, 200)} alt="" loading="lazy" decoding="async" onError={() => setFailed(true)} />
+    ? <img referrerPolicy="no-referrer" src={img(m.photo.url, 400)} alt="" loading="lazy" decoding="async" onError={() => setFailed(true)} />
     : <Initials name={m.name} />;
 }
 
@@ -48,6 +48,39 @@ function Member({ m }) {
         )}
       </div>
     </article>
+  );
+}
+
+/** A team's members. On phones the cards sit in one row you swipe sideways, with a pixel bar showing how far along you are. */
+function SwipeRow({ children, count }) {
+  const rowRef = useRef(null);
+  const barRef = useRef(null);
+  useEffect(() => {
+    const row = rowRef.current;
+    const bar = barRef.current;
+    if (!row || !bar) return undefined;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const over = row.scrollWidth - row.clientWidth;
+      bar.parentElement.style.visibility = over > 4 ? 'visible' : 'hidden';
+      if (over <= 4) return;
+      const shown = row.clientWidth / row.scrollWidth;
+      bar.style.width = `${shown * 100}%`;
+      bar.style.transform = `translateX(${((row.scrollLeft / over) * (1 - shown) * 100) / shown}%)`;
+    };
+    const onScroll = () => { if (!frame) frame = requestAnimationFrame(update); };
+    update();
+    row.addEventListener('scroll', onScroll, { passive: true });
+    const ro = new ResizeObserver(onScroll);
+    ro.observe(row);
+    return () => { cancelAnimationFrame(frame); row.removeEventListener('scroll', onScroll); ro.disconnect(); };
+  }, [count]);
+  return (
+    <>
+      <div ref={rowRef} className="eb-roster-grid">{children}</div>
+      <div className="eb-swipe" aria-hidden="true"><span ref={barRef} /></div>
+    </>
   );
 }
 
@@ -190,7 +223,7 @@ export default function TeamPage() {
                     <h3 id={`team-${g.category}-title`}>{g.label}</h3>
                     {!LEADERSHIP.includes(g.category) && <span className="eb-tag">{g.members.length} {g.members.length === 1 ? 'MEMBER' : 'MEMBERS'}</span>}
                   </div>
-                  <div className="eb-roster-grid">{g.members.map((m) => <Member key={m._id} m={m} />)}</div>
+                  <SwipeRow count={g.members.length}>{g.members.map((m) => <Member key={m._id} m={m} />)}</SwipeRow>
                 </section>
               ))}
             </div>

@@ -10,7 +10,7 @@
         var t = null;
         try { t = localStorage.getItem('eb-theme'); } catch (e) {}
         var day = t ? t === 'day' : !!(window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches);
-        if (day) { document.documentElement.classList.add('eb-day'); document.querySelector('meta[name="theme-color"]').setAttribute('content', '#EDE3FF'); }
+        if (day) { document.documentElement.classList.add('eb-day'); document.querySelector('meta[name="theme-color"]').setAttribute('content', '#F7F2FF'); }
       })();
     </script>
     <title>AWS Student Builder Group · SZABIST Islamabad</title>
