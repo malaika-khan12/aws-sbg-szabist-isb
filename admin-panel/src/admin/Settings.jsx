@@ -80,7 +80,7 @@ export default function Settings() {
           {tab === 'general' && <SectionForm section="general" {...props} fields={[
             { name: 'websiteName', label: 'Website name' }, { name: 'chapterName', label: 'Chapter name' }, { name: 'universityName', label: 'University name' },
             { name: 'contactEmail', label: 'Contact email', type: 'email' },
-            { name: 'siteUrl', label: 'Site address', placeholder: 'https://www.aws-sbg-szabist.vercel.app', help: 'The public website address. Membership card QR codes always open https://www.aws-sbg-szabist.vercel.app/user/<member>, whatever is set here.' },
+            { name: 'siteUrl', label: 'Site address', placeholder: 'https://aws-sbg-szabist.vercel.app', help: 'The public website address. Membership card QR codes always open https://aws-sbg-szabist.vercel.app/user/<member>, whatever is set here.' },
             { name: 'logo', label: 'Website logo', type: 'image', folder: 'general' }, { name: 'favicon', label: 'Favicon', type: 'image', folder: 'general' },
           ]} />}
           {tab === 'homepage' && <SectionForm section="homepage" {...props} normalize={(v) => ({ ...v, featuredEvent: v.featuredEvent || '' })} fields={[

@@ -93,7 +93,7 @@ router.get('/events', asyncHandler(async (req, res) => {
 router.get('/events/:slug/calendar.ics', asyncHandler(async (req, res) => {
   const ev = await Event.findOne({ slug: req.params.slug, status: 'published' }).select('title slug date startTime endTime venue').lean();
   if (!ev) throw new AppError('Event not found', 404);
-  const ics = eventIcs(ev, `https://www.aws-sbg-szabist.vercel.app/events/${ev.slug}`);
+  const ics = eventIcs(ev, `https://aws-sbg-szabist.vercel.app/events/${ev.slug}`);
   if (!ics) throw new AppError('This event has no date yet', 404);
   res.set({ 'Content-Type': 'text/calendar; charset=utf-8', 'Content-Disposition': `inline; filename="${ev.slug}.ics"`, 'Cache-Control': 'public, max-age=300' });
   res.send(ics);

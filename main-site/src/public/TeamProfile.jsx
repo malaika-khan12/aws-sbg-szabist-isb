@@ -84,7 +84,7 @@ export default function TeamProfile() {
               )}
               <div className="mt-4 flex items-center gap-4">
                 <div className="shrink-0">
-                  {m.photo?.url ? <img src={img(m.photo.url, 400)} alt="" className="member-photo h-24 w-24 rounded-full object-cover ring-4 ring-azure/20" />
+                  {m.photo?.url ? <img referrerPolicy="no-referrer" src={img(m.photo.url, 400)} alt="" className="member-photo h-24 w-24 rounded-full object-cover ring-4 ring-azure/20" />
                     : <span className="grid h-24 w-24 place-items-center rounded-full bg-azure-50 text-2xl font-bold text-azure">{initials(m.name)}</span>}
                 </div>
                 <div className="min-w-0">

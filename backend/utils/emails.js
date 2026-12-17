@@ -2,7 +2,7 @@
  * Emails sent to participants. Each builder returns { subject, text, html }.
  * The HTML is table-based with inline styles, the only layout that holds up in Gmail, Outlook and phone mail apps.
  */
-const SITE = () => (process.env.FRONTEND_URL || 'https://www.aws-sbg-szabist.vercel.app').trim().replace(/\/+$/, '');
+const SITE = () => (process.env.FRONTEND_URL || 'https://aws-sbg-szabist.vercel.app').trim().replace(/\/+$/, '');
 
 /** WhatsApp community participants must join: linked from the ticket email */
 // Set WHATSAPP_COMMUNITY_URL in .env to include a WhatsApp invite in emails. Left empty, the invite section is left out.
