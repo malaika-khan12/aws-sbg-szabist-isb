@@ -158,7 +158,7 @@ function Header({ pathname, day, onToggle }) {
   }, [open]);
 
   return (
-    <header className={`eb-nav${scrolled ? ' eb-scrolled' : ''}${pathname !== '/' ? ' eb-solid' : ''}`}>
+    <header className={`eb-nav eb-solid${scrolled ? ' eb-scrolled' : ''}`}>
       <div className="eb-wrap eb-nav-row">
         <Link className="eb-brand" to="/">
           <img src="/eb/sbg.svg" alt="" width="44" height="44" />
@@ -217,7 +217,7 @@ function Footer() {
       </div>
       <div className="eb-wrap">
         <p className="eb-brand-line">{f.text || `${g.chapterName || 'AWS Student Builder Group'} at ${university}.`}</p>
-        <p className="eb-disclaimer">© {new Date().getFullYear()} {g.chapterName || 'AWS SBG SZABIST'}. Not an official AWS website. AWS and the AWS logo are trademarks of Amazon.com, Inc.</p>
+        <p className="eb-disclaimer">© {new Date().getFullYear()} {g.chapterName || 'AWS SBG SZABIST'}.</p>
       </div>
       <img className="eb-banner" src="/eb/sbg-banner.png" alt="AWS Student Builder Group" width="1440" height="160" />
     </footer>
