@@ -237,6 +237,7 @@ a.eb-tile:hover, .eb-tile:hover { transform: translate(-3px, -3px); box-shadow: 
 .eb-roster-grid .eb-player { flex: 0 0 272px; scroll-snap-align: start; display: flex; flex-direction: column; }
 .eb-roster-grid .eb-player-body { flex: 1; }
 .eb-roster-grid .eb-badge { white-space: nowrap; }
+.eb-roster-grid .eb-badge.eb-badge-lead { font-size: 17px; padding: 8px 12px 7px; box-shadow: 4px 4px 0 var(--sh); }
 .eb-card-link { position: relative; }
 .eb-card-link h3 a { color: var(--ink); text-decoration: none; }
 .eb-card-link h3 a::after { content: ""; position: absolute; inset: 0; }
@@ -615,6 +616,7 @@ html.eb-day .eb-theme:hover { box-shadow: 6px 6px 0 #1D0650; }
   .eb-roster-grid .eb-player-body h3 { font-size: 15px; }
   .eb-roster-grid .eb-player-body .eb-badge-row { font-size: 12px; gap: 4px 6px; }
   .eb-roster-grid .eb-player-body .eb-badge { font-size: 10px; padding: 3px 5px 2px; }
+  .eb-roster-grid .eb-player-body .eb-badge.eb-badge-lead { font-size: 13px; padding: 6px 8px 5px; box-shadow: 3px 3px 0 var(--sh); }
   .eb-roster-grid .eb-player-body .eb-links svg { width: 18px; height: 18px; }
   .eb-swipe-btn { display: none; }
 }
