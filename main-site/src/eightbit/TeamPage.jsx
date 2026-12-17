@@ -7,23 +7,21 @@ import { scrollToElement } from '../lib/scroll.js';
 import { BtnLink, Initials, PageHero, Plate, Steps } from './ui.jsx';
 import { JoinSection, LEADERSHIP, teamCounts } from './parts.jsx';
 
-// Photos we have for some members, matched by name. Anyone else uses their photo from the admin, or their initials.
+// Photos we have for some members, matched by the start of their name (so "Malik Zaeem Ur Rehman" finds Malik's). Anyone else uses their photo from the admin, or their initials.
 const PHOTOS = {
   farhansaeed: '/eb/farhan.jpg', atifijaz: '/eb/atif.jpg', sherali: '/eb/sher.jpg',
   imaantariq: '/eb/imaan.jpg', husnainrizwan: '/eb/husnain.jpg', malikzaeem: '/eb/malik.jpg',
 };
-// The AWS lead and co-lead keep their big Group Lead cards in the Leadership group
-const GROUP_LEADS = {
-  farhansaeed: { badge: 'AWS LEAD', note: 'Looks after all five teams: Technical, Media, Operations, Outreach and Events.' },
-  atifijaz: { badge: 'AWS CO-LEAD', note: 'Works with the lead across all five teams and keeps every build on track.' },
-};
+// The AWS lead and co-lead get their AWS badge on their card
+const GROUP_LEADS = { farhansaeed: { badge: 'AWS LEAD' }, atifijaz: { badge: 'AWS CO-LEAD' } };
 
 const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z]/g, '');
 
 function Photo({ m }) {
   const [failed, setFailed] = useState(false);
-  const local = PHOTOS[norm(m.name)];
-  if (local) return <img src={local} alt="" loading="lazy" decoding="async" />;
+  const n = norm(m.name);
+  const local = PHOTOS[Object.keys(PHOTOS).find((k) => n.startsWith(k))];
+  if (local) return <img src={local} alt="" width="640" height="800" loading="lazy" decoding="async" />;
   return m.photo?.url && !failed
     ? <img referrerPolicy="no-referrer" src={img(m.photo.url, 400)} alt="" loading="lazy" decoding="async" onError={() => setFailed(true)} />
     : <Initials name={m.name} />;
@@ -41,34 +39,18 @@ function Links({ m }) {
 
 const Name = ({ m }) => (m.slug ? <Link to={`/user/${m.slug}`}>{m.name}</Link> : m.name);
 
-/** The big Group Lead card, for the AWS lead and co-lead */
-function LeadCard({ m }) {
-  const lead = GROUP_LEADS[norm(m.name)] || {};
-  return (
-    <article className="eb-lead-card eb-card-link" data-r>
-      <Photo m={m} />
-      <div className="eb-lead-body">
-        <Plate>GROUP LEAD</Plate>
-        <h3><Name m={m} /></h3>
-        <p className="eb-badge-row"><span className="eb-badge">{lead.badge || String(m.designation || 'LEAD').toUpperCase()}</span> AWS Builder Group</p>
-        {(lead.note || m.bio) && <p className="eb-note">{lead.note || m.bio}</p>}
-        <Links m={m} />
-      </div>
-    </article>
-  );
-}
-
-/** Everyone else: the square photo card */
-function PlayerCard({ m, team }) {
+/** One member's square photo card. The AWS lead and co-lead get their AWS badge. */
+function PlayerCard({ m, team, leaders }) {
   const role = String(m.designation || '').trim();
-  const badge = /^co-?lead$/i.test(role) ? 'CO-LEAD' : /^lead$/i.test(role) ? 'LEAD' : 'MEMBER';
+  const lead = leaders ? GROUP_LEADS[norm(m.name)] : null;
+  const badge = lead?.badge || (/^co-?lead/i.test(role) ? 'CO-LEAD' : /^lead/i.test(role) ? 'LEAD' : 'MEMBER');
   return (
-    <article className="eb-player eb-card-link" data-r>
+    <article className="eb-player eb-card-link">
       <Photo m={m} />
       <div className="eb-player-body">
         <Plate>{team.toUpperCase()}</Plate>
         <h3><Name m={m} /></h3>
-        <p className="eb-badge-row"><span className="eb-badge">{badge}</span> {team} team</p>
+        <p className="eb-badge-row"><span className="eb-badge">{badge}</span> {lead ? 'AWS Builder Group' : `${team} team`}</p>
         <Links m={m} />
       </div>
     </article>
@@ -248,9 +230,7 @@ export default function TeamPage() {
                     <h3 id={`team-${g.category}-title`}>{g.label}</h3>
                     {!LEADERSHIP.includes(g.category) && <span className="eb-tag">{g.members.length} {g.members.length === 1 ? 'MEMBER' : 'MEMBERS'}</span>}
                   </div>
-                  {LEADERSHIP.includes(g.category)
-                    ? <div className="eb-leads eb-roster-leads">{g.members.map((m) => <LeadCard key={m._id} m={m} />)}</div>
-                    : <SwipeRow count={g.members.length} label={`${g.label} members`}>{g.members.map((m) => <PlayerCard key={m._id} m={m} team={g.label.replace(/\s*team$/i, '')} />)}</SwipeRow>}
+                  <SwipeRow count={g.members.length} label={`${g.label} members`}>{g.members.map((m) => <PlayerCard key={m._id} m={m} team={g.label.replace(/\s*team$/i, '')} leaders={LEADERSHIP.includes(g.category)} />)}</SwipeRow>
                 </section>
               ))}
             </div>
