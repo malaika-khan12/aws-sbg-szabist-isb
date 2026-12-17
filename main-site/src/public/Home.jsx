@@ -51,39 +51,45 @@ function AboutFacts() {
   );
 }
 
-/** Home page team teaser: the leadership and each team's lead, then a link to the full Team page. */
-const TEASER_SIZE = 10;
+/** Home page team section: a heading per group (Leadership, then each team in the Team page's order), its members under it. */
 function HomeTeam() {
   const { data, loading } = useApi('/public/team');
   const groups = data?.groups || [];
   const total = countPeople(groups);
   const teams = groups.filter((g) => !LEADERSHIP.includes(g.category)).length;
-  // Two people from each team, in the Team page's order (a lead comes first in their team): an even grid of 5 columns x 2 rows
-  const faces = groups
-    .filter((g) => !LEADERSHIP.includes(g.category))
-    .flatMap((g) => g.members.slice(0, 2).map((m) => ({ m, team: g.label })));
-  const order = [...faces.filter((_, i) => i % 2 === 0), ...faces.filter((_, i) => i % 2 === 1)].slice(0, TEASER_SIZE);
   if (loading) return <Skeleton className="h-64 w-full" />;
-  if (!order.length) return null;
+  if (!groups.length) return null;
   return (
     <>
-      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
-        {order.map(({ m, team }, i) => (
-          <li key={m._id} className="h-full"><Reveal delay={(i % 5) * 0.06} className="h-full">
-            <Link to={`/user/${m.slug}`} className="team-teaser group flex h-full flex-col overflow-hidden rounded-xl border border-slate-200 bg-white transition-colors hover:border-azure/50">
-              <div className="aspect-square w-full overflow-hidden">
-                <Avatar name={m.name} photo={m.photo} className="!h-full !w-full !rounded-none object-cover object-top transition-transform duration-300 group-hover:scale-105" sizes="240px" />
+      <div className="space-y-9">
+        {groups.map((g) => {
+          const leadership = LEADERSHIP.includes(g.category);
+          return (
+            <section key={g.category} aria-labelledby={`home-team-${g.category}`}>
+              <div className="mb-3 flex items-end justify-between gap-3 border-b border-slate-200 pb-2">
+                <h3 id={`home-team-${g.category}`} className="font-display text-xl font-bold text-ink">{g.label}</h3>
+                {!leadership && <span className="text-xs font-semibold text-ink-500">{g.members.length} {g.members.length === 1 ? 'member' : 'members'}</span>}
               </div>
-              <div className="flex flex-1 flex-col p-3 text-left">
-                <p className="font-display text-[15px] font-semibold leading-snug text-ink group-hover:text-azure">{m.name}</p>
-                <p className="mt-0.5 text-xs font-semibold text-azure">{m.designation}</p>
-                <p className="mt-0.5 text-xs text-ink-500">{team}</p>
-              </div>
-            </Link>
-          </Reveal></li>
-        ))}
-      </ul>
-      <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
+              <ul className={`grid gap-3 sm:gap-4 ${leadership ? 'grid-cols-2 sm:max-w-md' : 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-5'}`}>
+                {g.members.map((m, i) => (
+                  <li key={`${m._id}-${g.category}`} className="h-full"><Reveal delay={(i % 5) * 0.05} className="h-full">
+                    <Link to={`/user/${m.slug}`} className={`team-teaser group flex h-full flex-col overflow-hidden rounded-xl border bg-white transition-colors ${leadership ? 'team-card--lead border-[#E2B33C]' : 'border-slate-200 hover:border-azure/50'}`}>
+                      <div className="aspect-square w-full overflow-hidden">
+                        <Avatar name={m.name} photo={m.photo} className="!h-full !w-full !rounded-none object-cover object-top transition-transform duration-300 group-hover:scale-105" sizes="240px" />
+                      </div>
+                      <div className="team-card-info flex flex-1 flex-col p-3 text-left">
+                        <p className="font-display text-[15px] font-semibold leading-snug text-ink group-hover:text-azure">{m.name}</p>
+                        <p className="mt-0.5 text-xs font-semibold text-azure">{m.designation}</p>
+                      </div>
+                    </Link>
+                  </Reveal></li>
+                ))}
+              </ul>
+            </section>
+          );
+        })}
+      </div>
+      <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
         <Link to="/team" className="btn btn-primary">Meet all {total} members<ArrowRight className="h-4 w-4" /></Link>
         <p className="text-sm text-ink-500">{total} students across {teams} teams run the chapter.</p>
       </div>

@@ -64,7 +64,7 @@ const toDate = (s) => { // 16/12/2026 22:53:38 (day first, Pakistan time)
 const isCoLead = (text) => /co[\s-]?lead/i.test(text || '');
 const placement = (team, designation) => {
   if (isCoLead(designation)) {
-    return { category: 'vice_president', designation: 'Co-Lead of AWS', order: 1, secondary: /tech/i.test(designation) ? { category: 'technical', designation: 'Lead of Technical Team' } : undefined };
+    return { category: 'vice_president', designation: 'Co-Lead of AWS', order: 1, secondary: /tech/i.test(designation) ? { category: 'technical', designation: 'Lead' } : undefined };
   }
   if (/^\s*aws\b/i.test(team || '') && isLead(designation)) return { category: 'lead', designation: 'Lead of AWS', order: 0 };
   return null;
