@@ -124,7 +124,7 @@ function Pixels({ rows, color }) {
 function ThemeButton({ day, onToggle, className = '' }) {
   return (
     <button type="button" className={`eb-theme ${className}`} onClick={onToggle} aria-pressed={day}
-      aria-label={day ? 'Switch to dark mode' : 'Switch to light mode'} title={day ? 'Dark mode' : 'Light mode'}>
+      aria-label="Day mode" title={day ? 'Switch to night mode' : 'Switch to day mode'}>
       <span key={day ? 'sun' : 'moon'} className="eb-theme-icon">
         {day ? <Pixels rows={SUN} color="#FF9900" /> : <Pixels rows={MOON} color="#FFB547" />}
       </span>
