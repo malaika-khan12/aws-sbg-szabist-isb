@@ -5,7 +5,7 @@ import Lenis from 'lenis';
 import { setBrowserChrome } from '../lib/chrome.js';
 import { useSite } from '../lib/site.jsx';
 import { headerHeight, scrollToElement } from '../lib/scroll.js';
-import { JoinLink, still, useEightBitMotion } from './ui.jsx';
+import { JoinLink, Sky, still, useEightBitMotion } from './ui.jsx';
 import Intro8, { shouldPlayIntro8 } from './Intro8.jsx';
 
 const TABS = [['/', 'Home'], ['/events', 'Events'], ['/team', 'Team'], ['/sponsors', 'Sponsors'], ['/contact', 'Contact']];
@@ -274,6 +274,8 @@ export default function EightBitLayout() {
     <div className="eb-site">
       {splash && <Intro8 onDone={() => setSplash(false)} />}
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:bg-white focus:px-3 focus:py-2 focus:text-black">Skip to content</a>
+      {/* one sky behind every page: stars twinkle and clouds drift while the content scrolls over it */}
+      <div className="eb-site-sky" aria-hidden="true"><Sky seed={5} stars={48} spread={96} clouds={[[14, 1.1, 90, -20], [46, 0.9, 110, -60], [78, 1, 100, -40]]} /></div>
       <Header pathname={pathname} day={day} onToggle={toggleTheme} />
       <main id="main" tabIndex={-1} className="outline-none">
         {/* a fresh wrapper per page, so each page glides in when you switch tabs */}

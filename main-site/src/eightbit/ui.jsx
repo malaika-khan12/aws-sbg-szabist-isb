@@ -10,18 +10,18 @@ function seeded(seed) {
 }
 
 /** Pixel night sky: twinkling stars, drifting pixel clouds and (in the home hero) a shooting star. */
-export function Sky({ seed = 7, stars = 40, clouds = [[18, 1.2, 80, -30], [36, 0.9, 100, -70]], shooting = false }) {
+export function Sky({ seed = 7, stars = 40, clouds = [[18, 1.2, 80, -30], [36, 0.9, 100, -70]], shooting = false, spread = 62 }) {
   const items = useMemo(() => {
     const rand = seeded(seed);
     return Array.from({ length: stars }, () => {
       const r = rand();
       return {
         cls: `eb-star${r > 0.82 ? ' eb-purple' : ''}${r < 0.12 ? ' eb-big' : ''}`,
-        left: `${(rand() * 100).toFixed(2)}%`, top: `${(rand() * 62).toFixed(2)}%`,
+        left: `${(rand() * 100).toFixed(2)}%`, top: `${(rand() * spread).toFixed(2)}%`,
         d: `${(2 + rand() * 3).toFixed(2)}s`, delay: `${(-rand() * 5).toFixed(2)}s`,
       };
     });
-  }, [seed, stars]);
+  }, [seed, stars, spread]);
   return (
     <div className="eb-sky" aria-hidden="true">
       {shooting && <span className="eb-shooting" />}
