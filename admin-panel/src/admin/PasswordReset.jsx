@@ -10,9 +10,9 @@ function Shell({ title, children }) {
       <div className="w-full max-w-sm">
         <div className="mb-6 flex items-center gap-3">
           <Mark className="h-12 w-12" size={48} />
-          <div><p className="font-display text-xl font-bold text-white">AWS SBG SZABIST</p><p className="text-sm text-slate-400">{title}</p></div>
+          <div><p className="font-pixel text-lg text-white">AWS SBG SZABIST</p><p className="font-pixel text-xs tracking-wide text-[#FFB547]">{title}</p></div>
         </div>
-        <div className="space-y-4 rounded-2xl bg-white p-6 shadow-2xl">{children}</div>
+        <div className="space-y-4 px-card bg-white p-6">{children}</div>
       </div>
     </div>
   );

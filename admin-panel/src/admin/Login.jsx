@@ -28,9 +28,9 @@ function FirstAdmin({ onCreated }) {
   };
 
   return (
-    <form onSubmit={submit} className="space-y-4 rounded-2xl bg-white p-6 shadow-2xl">
+    <form onSubmit={submit} className="space-y-4 px-card bg-white p-6">
       <div>
-        <h1 className="font-display text-lg font-bold text-ink">Create the first admin account</h1>
+        <h1 className="font-pixel text-base text-ink">Create the first admin account</h1>
         <p className="mt-1 text-sm text-slate-500">No admin exists yet. This account becomes the Super Admin, who can add the rest of the team from inside the panel. This form only appears once.</p>
       </div>
       {error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
@@ -83,14 +83,14 @@ export default function Login() {
       <div className="w-full max-w-sm">
         <div className="mb-6 flex items-center gap-3">
           <Mark className="h-12 w-12" size={48} />
-          <div><p className="font-display text-xl font-bold text-white">AWS SBG SZABIST</p><p className="text-sm text-slate-400">{mode === 'setup' ? 'Admin setup' : 'Admin sign in'}</p></div>
+          <div><p className="font-pixel text-lg text-white">AWS SBG SZABIST</p><p className="font-pixel text-xs tracking-wide text-[#FFB547]">{mode === 'setup' ? 'ADMIN SETUP' : 'ADMIN SIGN IN'}</p></div>
         </div>
         {mode === 'checking' ? (
-          <div className="grid place-items-center rounded-2xl bg-white p-10 shadow-2xl"><Spinner /></div>
+          <div className="grid place-items-center px-card bg-white p-10"><Spinner /></div>
         ) : mode === 'setup' ? (
           <FirstAdmin onCreated={onCreated} />
         ) : (
-          <form onSubmit={submit} className="space-y-4 rounded-2xl bg-white p-6 shadow-2xl">
+          <form onSubmit={submit} className="space-y-4 px-card bg-white p-6">
             {created && <p role="status" className="flex items-start gap-2 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />Your account is ready. Sign in with the email and password you just chose.</p>}
             {error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
             <Field label="Email"><input type="email" className="input" required autoFocus={!created} autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} /></Field>

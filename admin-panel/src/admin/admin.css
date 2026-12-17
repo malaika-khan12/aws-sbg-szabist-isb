@@ -312,3 +312,39 @@ div.row-group-start { border-top: 4px solid #CBD5E1 !important; }
    so the table fits without cutting anything off; phone cards may also break very long addresses */
 .reg-person p { overflow-wrap: anywhere; }
 td .reg-person p { overflow-wrap: normal; }
+
+/* ---------- Pixel look (matches the website's 8-bit theme) ----------
+   Only the parts people notice: logo, headings, buttons, cards, sign-in and the opening scene.
+   Tables, forms and the Card Studio keep their plain, readable text. */
+.px-logo { image-rendering: pixelated; filter: drop-shadow(0 0 8px rgba(173, 92, 255, .5)); }
+.px-card { border: 3px solid #AD5CFF; box-shadow: 6px 6px 0 #3B1289; border-radius: 0; }
+
+.admin-shell h1, .admin-shell .page-title { font-family: 'Silkscreen', ui-monospace, monospace; font-weight: 400; letter-spacing: .02em; }
+.admin-shell .card, .admin-shell .card-lift { border-radius: 0; border-width: 2px; box-shadow: 4px 4px 0 rgba(59, 18, 137, .55); }
+.admin-dark .card { border-color: #3B1289; }
+.admin-shell .btn { border-radius: 0; font-family: 'Silkscreen', ui-monospace, monospace; font-weight: 400; letter-spacing: .03em; font-size: 12px; text-transform: uppercase; }
+.admin-shell .btn-primary { background-color: #FF9900; color: #0E0322; box-shadow: 3px 3px 0 #3B1289; }
+.admin-shell .btn-primary:hover:not(:disabled) { background-color: #FFB547; }
+.admin-shell .btn-primary:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #3B1289; }
+.admin-shell .btn-secondary { border-width: 2px; }
+.admin-shell .input { border-radius: 0; border-width: 2px; }
+.admin-shell [role="dialog"] > div, .admin-shell [role="dialog"] .card { border-radius: 0; }
+.px-card .btn-primary { background-color: #FF9900; color: #0E0322; box-shadow: 3px 3px 0 #3B1289; border-radius: 0; font-family: 'Silkscreen', ui-monospace, monospace; font-weight: 400; text-transform: uppercase; font-size: 12px; letter-spacing: .03em; }
+.px-card .input { border-radius: 0; border-width: 2px; }
+.admin-sidebar .admin-nav-link { border-radius: 0; }
+.admin-sidebar .admin-nav-link[aria-current="page"] { box-shadow: inset 3px 0 0 #FF9900; }
+.admin-brand .logo-beam__ring { display: none; }
+
+/* Opening scene: the pixel chip builds up and a row of blocks fills */
+.unlock__mark img { image-rendering: pixelated; }
+.unlock__mark { filter: none; animation-name: unlock-mark-px; animation-timing-function: steps(8); }
+@keyframes unlock-mark-px { from { opacity: 1; clip-path: inset(100% 0 0 0); transform: none; filter: none; } to { opacity: 1; clip-path: inset(0 0 0 0); transform: none; filter: none; } }
+.unlock__sheen { display: none; }
+.unlock__blocks { margin-top: 26px; display: flex; gap: 4px; padding: 5px; border: 3px solid #AD5CFF; box-shadow: 4px 4px 0 #3B1289; }
+.unlock__blocks span { width: 11px; height: 11px; background: #2A0C6A; animation: unlock-block 0s forwards; }
+@keyframes unlock-block { to { background: #FF9900; } }
+.unlock__text { font-family: 'Silkscreen', ui-monospace, monospace; font-weight: 400; font-size: 20px; letter-spacing: .04em; text-shadow: 3px 3px 0 #3B1289; }
+.unlock__sub { font-family: 'Silkscreen', ui-monospace, monospace; font-weight: 400; font-size: 12px; color: #FFB547; letter-spacing: .1em; }
+.unlock--still .unlock__blocks span { background: #FF9900; }
+.unlock { background: #0E0322; }
+.font-pixel { font-family: 'Silkscreen', ui-monospace, monospace; font-weight: 400; }

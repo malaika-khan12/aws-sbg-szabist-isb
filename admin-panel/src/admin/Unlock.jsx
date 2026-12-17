@@ -20,12 +20,12 @@ export default function Unlock({ name, onDone }) {
     <div className={`unlock ${reduce ? 'unlock--still' : ''}`} role="status" aria-live="polite">
       <div className="unlock__stage">
         <div className="unlock__mark" aria-hidden="true">
-          <img src="/brand/chapter-badge.svg" alt="" width="172" height="176" decoding="sync" />
+          <img src="/eb/chip.svg" alt="" width="132" height="132" decoding="sync" />
           <span className="unlock__sheen" />
         </div>
-        <div className="unlock__bar" aria-hidden="true"><span /></div>
+        <div className="unlock__blocks" aria-hidden="true">{Array.from({ length: 10 }, (_, i) => <span key={i} style={{ animationDelay: `${0.15 + i * 0.07}s` }} />)}</div>
         <p className="unlock__text">{first ? `Welcome back, ${first}` : 'Welcome back'}</p>
-        <p className="unlock__sub">AWS SBG SZABIST · Admin</p>
+        <p className="unlock__sub">ADMIN PANEL · PRESS START</p>
       </div>
     </div>
   );
