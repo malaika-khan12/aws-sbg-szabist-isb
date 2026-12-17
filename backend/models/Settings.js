@@ -14,7 +14,7 @@ const settingsSchema = new Schema(
       logo: imageSchema,
       favicon: imageSchema,
       contactEmail: String,
-      // Public website address, e.g. https://www.aws-sbg-szabist.vercel.app. Card QR codes open <siteUrl>/profile/<slug>.
+      // Public website address, e.g. https://aws-sbg-szabist.vercel.app. Card QR codes open <siteUrl>/profile/<slug>.
       siteUrl: { type: String, trim: true },
     },
     homepage: {

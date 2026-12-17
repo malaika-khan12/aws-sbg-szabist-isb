@@ -15,7 +15,7 @@ export const tidyTicketCode = (s) => String(s || '').toUpperCase().replace(/[^A-
 export const isTicketCode = (c) => /^[2-9A-HJKMNP-TV-Z]{12}$/.test(c);
 export const prettyTicketCode = (c) => c.match(/.{1,4}/g).join('-');
 
-const SITE = () => (process.env.FRONTEND_URL || 'https://www.aws-sbg-szabist.vercel.app').trim().replace(/\/+$/, '');
+const SITE = () => (process.env.FRONTEND_URL || 'https://aws-sbg-szabist.vercel.app').trim().replace(/\/+$/, '');
 export const ticketUrl = (code) => `${SITE()}/ticket/${code}`;
 
 /** The registration's ticket code, created the first time it's needed and never changed after. */

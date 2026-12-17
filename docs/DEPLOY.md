@@ -46,6 +46,6 @@ Backend project > Settings > Environment Variables:
 Then **Deployments > Redeploy** the backend. Open the admin address, sign in, and check Team, Events and Settings.
 
 ## 5. After it is live
-- In `main-site/index.html` and `main-site/src/cards/site.js`, replace `www.aws-sbg-szabist.vercel.app` with the real main-site address (link previews and card QR codes).
+- In `main-site/index.html` and `main-site/src/cards/site.js`, replace `aws-sbg-szabist.vercel.app` with the real main-site address (link previews and card QR codes).
 - Optional later: a custom domain (Settings > Domains), Cloudinary keys for image uploads, SMTP details for emails.
 - The event registration sheet (`docs/GOOGLE_SHEET_SETUP.md`) now has a public API address to use.
