@@ -30,10 +30,10 @@ const Detail = ({ label, children }) => (
 function ProfilePhoto({ m }) {
   const [failed, setFailed] = useState(false);
   const local = localPhoto(m.name);
+  if (m.photo?.url && !failed)
+    return <img referrerPolicy="no-referrer" src={img(m.photo.url, 400)} alt="" onError={() => setFailed(true)} className="member-photo h-24 w-24 rounded-full object-cover ring-4 ring-azure/20" />;
   if (local) return <img src={local} alt="" className="member-photo h-24 w-24 rounded-full object-cover object-top ring-4 ring-azure/20" />;
-  return m.photo?.url && !failed
-    ? <img referrerPolicy="no-referrer" src={img(m.photo.url, 400)} alt="" onError={() => setFailed(true)} className="member-photo h-24 w-24 rounded-full object-cover ring-4 ring-azure/20" />
-    : <span className="grid h-24 w-24 place-items-center rounded-full bg-azure-50 text-2xl font-bold text-azure">{initials(m.name)}</span>;
+  return <span className="grid h-24 w-24 place-items-center rounded-full bg-azure-50 text-2xl font-bold text-azure">{initials(m.name)}</span>;
 }
 
 function CopyLink() {

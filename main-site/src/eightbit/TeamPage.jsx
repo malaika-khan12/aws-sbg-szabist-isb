@@ -14,11 +14,12 @@ const GROUP_LEADS = { farhansaeed: { badge: 'AWS LEAD' }, atifijaz: { badge: 'AW
 
 function Photo({ m }) {
   const [failed, setFailed] = useState(false);
-  // a photo we have for them first, then their photo from the admin, then their initials
+  // the photo uploaded in the admin panel first, then a built-in one if we have it, then their initials
   const local = localPhoto(m.name);
-  if (local) return <img src={local} alt="" width="640" height="800" loading="lazy" decoding="async" />;
-  return m.photo?.url && !failed
-    ? <img referrerPolicy="no-referrer" src={img(m.photo.url, 400)} alt="" loading="lazy" decoding="async" onError={() => setFailed(true)} />
+  if (m.photo?.url && !failed)
+    return <img referrerPolicy="no-referrer" src={img(m.photo.url, 400)} alt="" loading="lazy" decoding="async" onError={() => setFailed(true)} />;
+  return local
+    ? <img src={local} alt="" width="640" height="800" loading="lazy" decoding="async" />
     : <Initials name={m.name} />;
 }
 
