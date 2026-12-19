@@ -4,6 +4,7 @@ import { CalendarDays, ExternalLink, MapPin, Plus, Trash2, Trophy } from 'lucide
 import { api } from '../lib/api.js';
 import { useApi, useDebounced } from '../lib/hooks.js';
 import { fmtDate, fmtDateTime, img, label } from '../lib/format.js';
+import Countdown from '../eightbit/Countdown.jsx';
 import { Avatar, EventCard, LimitedSeatsBadge, MicrosoftMark, Notice, PageTop, publicEventDescription, RegBadge, TextField } from './shared.jsx';
 import { Button, ErrorState, Skeleton, Select } from '../components/ui.jsx';
 import NotFound from './NotFound.jsx';
@@ -236,6 +237,7 @@ export function EventDetail() {
             <span className="flex items-center gap-2"><CalendarDays className="h-5 w-5" />{fmtDate(ev.date)}{ev.startTime ? `, ${ev.startTime}${ev.endTime ? `–${ev.endTime}` : ''}` : ''}</span>
             {ev.venue && <span className="flex items-center gap-2"><MapPin className="h-5 w-5" />{ev.venue}</span>}
           </div>
+          <Countdown ev={ev} className="eb-event-cd" />
         </div>
       </div>
 

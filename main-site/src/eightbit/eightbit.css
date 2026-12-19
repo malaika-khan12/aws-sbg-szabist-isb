@@ -325,7 +325,7 @@ a.eb-stage:hover { transform: translate(-3px, -3px); box-shadow: 11px 11px 0 var
 .eb-lane-track li.eb-logo { border-style: solid; background: var(--ink); padding: 12px; }
 .eb-lane-track li.eb-logo img { max-height: 100%; max-width: 100%; object-fit: contain; }
 .eb-lane-track b { font-family: var(--pixel); font-weight: 400; font-size: 13px; letter-spacing: .06em; color: var(--lilac); }
-.eb-lane-track li.eb-logo b { color: var(--night); font-family: var(--text); font-weight: 700; font-size: 16px; letter-spacing: 0; }
+.eb-lane-track li.eb-logo b { color: var(--ink); font-family: var(--text); font-weight: 700; font-size: 16px; letter-spacing: 0; }
 .eb-lane-track span { font-size: 14px; color: var(--faint); }
 .eb-partner { margin-top: 56px; }
 .eb-partner-body { display: flex; align-items: center; justify-content: space-between; gap: 40px; padding: 40px 40px 44px; }
@@ -338,7 +338,7 @@ a.eb-stage:hover { transform: translate(-3px, -3px); box-shadow: 11px 11px 0 var
 a.eb-sp-card:hover { transform: translate(-3px, -3px); box-shadow: 9px 9px 0 var(--orange); }
 .eb-sp-logo { height: 140px; display: grid; place-items: center; background: var(--ink); padding: 18px; }
 .eb-sp-logo img { max-height: 104px; max-width: 100%; object-fit: contain; }
-.eb-sp-logo b { color: var(--night); font-size: 20px; }
+.eb-sp-logo b { color: var(--ink); font-size: 20px; }
 .eb-sp-card div:last-child { padding: 16px 18px 20px; }
 .eb-sp-card h4 { font-size: 18px; font-weight: 700; }
 .eb-sp-card p { font-size: 15px; color: var(--muted); margin-top: 4px; }
@@ -657,3 +657,43 @@ html.eb-day .eb-theme:hover { box-shadow: 6px 6px 0 #1D0650; }
 @keyframes eb-intro8-blink { 50% { opacity: 0; } }
 @keyframes eb-intro8-away { to { opacity: 0; transform: scale(1.06); } }
 @media (max-width: 520px) { .eb-intro8-title { font-size: 20px; } .eb-intro8-bar span { width: 12px; height: 12px; } }
+
+/* ---------- event countdown ---------- */
+.eb-cd { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.eb-cd-label { font-family: var(--pixel, "Silkscreen", monospace); font-size: 13px; letter-spacing: .06em; color: #FFB547; }
+.eb-cd-boxes { display: flex; gap: 8px; }
+.eb-cd-box { display: grid; justify-items: center; min-width: 62px; padding: 8px 8px 6px; background: #0E0322; border: 2px solid #AD5CFF; box-shadow: 3px 3px 0 #3B1289; color: #F4EEFF; }
+.eb-cd-box b { font-family: "Silkscreen", ui-monospace, monospace; font-weight: 400; font-size: 26px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.eb-cd-box i { font-style: normal; font-family: "Silkscreen", ui-monospace, monospace; font-size: 10px; letter-spacing: .08em; color: #C9A6FF; }
+.eb-cd-live { font-family: "Silkscreen", ui-monospace, monospace; font-size: 16px; color: #0E0322; background: #FF9900; padding: 8px 12px; box-shadow: 3px 3px 0 #3B1289; display: inline-block; }
+.eb-next-row .eb-cd { margin-left: auto; }
+.eb-next-row .eb-cd + .eb-btn { margin-left: 0; }
+.eb-event-cd { margin-top: 18px; }
+@media (max-width: 720px) {
+  .eb-next-row .eb-cd { margin-left: 0; width: 100%; }
+  .eb-cd-box { min-width: 56px; }
+  .eb-cd-box b { font-size: 22px; }
+}
+
+/* ---------- sponsor logo tiles: dark pixel plates, logos on a transparent background ---------- */
+.eb-lane-track li.eb-logo, .eb-sp-logo, html.eb-day .eb-lane-track li.eb-logo, html.eb-day .eb-sp-logo {
+  position: relative; background-color: #0E0322; border-color: var(--purple);
+  background-image:
+    linear-gradient(var(--orange), var(--orange)), linear-gradient(var(--orange), var(--orange)),
+    linear-gradient(var(--orange), var(--orange)), linear-gradient(var(--orange), var(--orange)),
+    radial-gradient(rgba(173, 92, 255, .30) 1.3px, transparent 1.4px);
+  background-size: 8px 8px, 8px 8px, 8px 8px, 8px 8px, 10px 10px;
+  background-position: 0 0, 100% 0, 0 100%, 100% 100%, 0 0;
+  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, repeat;
+  box-shadow: 4px 4px 0 var(--sh);
+}
+.eb-lane-track li.eb-logo::after, .eb-sp-logo::after { /* faint scanlines */
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(255, 255, 255, .035) 0 1px, transparent 1px 4px);
+}
+.eb-lane-track li.eb-logo img, .eb-sp-logo img { position: relative; z-index: 1; filter: drop-shadow(0 0 10px rgba(173, 92, 255, .5)); transition: transform .25s steps(4), filter .25s ease; }
+.eb-lane-track li.eb-logo { transition: transform .15s steps(2), box-shadow .15s steps(2); }
+.eb-lane-track li.eb-logo:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--orange); }
+.eb-lane-track li.eb-logo:hover img, .eb-sp-card:hover .eb-sp-logo img { transform: scale(1.06); filter: drop-shadow(0 0 14px rgba(255, 153, 0, .55)); }
+.eb-sp-logo { border-bottom: 3px solid var(--purple); }
+.eb-lane-track li.eb-logo img { max-height: 100%; }

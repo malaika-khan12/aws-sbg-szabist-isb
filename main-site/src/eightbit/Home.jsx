@@ -4,9 +4,10 @@ import { Link } from 'react-router-dom';
 import { useEffect, useRef, useState } from 'react';
 import { img } from '../lib/format.js';
 import { BtnLink, Head, JoinLink, Plate, Sky, Steps, Titlebar } from './ui.jsx';
+import Countdown from './Countdown.jsx';
 import { JoinSection, TEAMS, teamCounts, eventWhen } from './parts.jsx';
 
-const ABOUT = 'We are the AWS Student Builder Group chapter at SZABIST Islamabad: a student-led community that helps classmates learn technology by building with it.\n\nThrough hands-on workshops, talks and hackathons, we help students explore cloud, AI and software development, learn from each other and leave with projects they can show. Our events are open to SZABIST students of every degree and experience level.';
+const ABOUT = 'We are the AWS Student Builder Group chapter at SZABIST Islamabad, a student-led community where classmates of every degree and experience level learn cloud, AI and software by building together through hands-on workshops, talks and hackathons.';
 
 const DOING = [
   ['WORKSHOP.EXE', 'Workshops & bootcamps', 'Hands-on sessions on cloud, AI and web development led by students and industry mentors.'],
@@ -30,9 +31,6 @@ function Hero() {
             <BtnLink to={primary.url || '/events'}>{primary.text}</BtnLink>
             <JoinLink kind="ghost">Join the community</JoinLink>
           </div>
-          <ul className="eb-chips" aria-label="What we run">
-            <li>WORKSHOPS</li><li>HACKATHONS</li><li>MENTORSHIP</li><li>CLOUD &amp; AI</li>
-          </ul>
         </div>
         <div className="eb-terminal-wrap">
           <div className="eb-terminal" aria-hidden="true">
@@ -65,6 +63,7 @@ function NextBar() {
           <>
             <p className="eb-next-title">{ev.title}</p>
             <p className="eb-next-note">{eventWhen(ev)}</p>
+            <Countdown ev={ev} />
             <BtnLink to={`/events/${ev.slug}`} kind="ghost" sm>View event →</BtnLink>
           </>
         ) : (
