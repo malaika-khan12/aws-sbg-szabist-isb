@@ -337,7 +337,7 @@ a.eb-stage:hover { transform: translate(-3px, -3px); box-shadow: 11px 11px 0 var
 .eb-sp-card { display: flex; flex-direction: column; background: var(--card, var(--deep)); border: 3px solid var(--purple); box-shadow: 6px 6px 0 var(--sh); color: var(--ink); text-decoration: none; transition: transform .2s var(--ease), box-shadow .2s var(--ease); }
 a.eb-sp-card:hover { transform: translate(-3px, -3px); box-shadow: 9px 9px 0 var(--orange); }
 .eb-sp-logo { height: 140px; display: grid; place-items: center; background: var(--ink); padding: 18px; }
-.eb-sp-logo img { max-height: 100%; max-width: 100%; object-fit: contain; }
+.eb-sp-logo img { max-height: 104px; max-width: 100%; object-fit: contain; }
 .eb-sp-logo b { color: var(--night); font-size: 20px; }
 .eb-sp-card div:last-child { padding: 16px 18px 20px; }
 .eb-sp-card h4 { font-size: 18px; font-weight: 700; }
