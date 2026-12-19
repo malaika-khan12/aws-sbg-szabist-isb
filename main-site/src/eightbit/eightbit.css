@@ -675,25 +675,12 @@ html.eb-day .eb-theme:hover { box-shadow: 6px 6px 0 #1D0650; }
   .eb-cd-box b { font-size: 22px; }
 }
 
-/* ---------- sponsor logo tiles: dark pixel plates, logos on a transparent background ---------- */
+/* ---------- sponsor logo tiles: a plain dark box with the logo filling it ---------- */
 .eb-lane-track li.eb-logo, .eb-sp-logo, html.eb-day .eb-lane-track li.eb-logo, html.eb-day .eb-sp-logo {
-  position: relative; background-color: #0E0322; border-color: var(--purple);
-  background-image:
-    linear-gradient(var(--orange), var(--orange)), linear-gradient(var(--orange), var(--orange)),
-    linear-gradient(var(--orange), var(--orange)), linear-gradient(var(--orange), var(--orange)),
-    radial-gradient(rgba(173, 92, 255, .30) 1.3px, transparent 1.4px);
-  background-size: 8px 8px, 8px 8px, 8px 8px, 8px 8px, 10px 10px;
-  background-position: 0 0, 100% 0, 0 100%, 100% 100%, 0 0;
-  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, repeat;
-  box-shadow: 4px 4px 0 var(--sh);
+  background: #0E0322; border-color: var(--purple); padding: 0; overflow: hidden;
 }
-.eb-lane-track li.eb-logo::after, .eb-sp-logo::after { /* faint scanlines */
-  content: ""; position: absolute; inset: 0; pointer-events: none;
-  background: repeating-linear-gradient(0deg, rgba(255, 255, 255, .035) 0 1px, transparent 1px 4px);
-}
-.eb-lane-track li.eb-logo img, .eb-sp-logo img { position: relative; z-index: 1; filter: drop-shadow(0 0 10px rgba(173, 92, 255, .5)); transition: transform .25s steps(4), filter .25s ease; }
-.eb-lane-track li.eb-logo { transition: transform .15s steps(2), box-shadow .15s steps(2); }
+.eb-lane-track li.eb-logo { box-shadow: 4px 4px 0 var(--sh); transition: transform .15s steps(2), box-shadow .15s steps(2); }
 .eb-lane-track li.eb-logo:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--orange); }
-.eb-lane-track li.eb-logo:hover img, .eb-sp-card:hover .eb-sp-logo img { transform: scale(1.06); filter: drop-shadow(0 0 14px rgba(255, 153, 0, .55)); }
-.eb-sp-logo { border-bottom: 3px solid var(--purple); }
-.eb-lane-track li.eb-logo img { max-height: 100%; }
+.eb-lane-track li.eb-logo img, .eb-sp-logo img { width: 100%; height: 100%; max-width: none; max-height: none; object-fit: contain; filter: none; }
+.eb-logo-fill { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; padding: 0; box-sizing: border-box; }
+.eb-sp-logo { display: flex; align-items: center; justify-content: center; height: 150px; border-bottom: 3px solid var(--purple); }

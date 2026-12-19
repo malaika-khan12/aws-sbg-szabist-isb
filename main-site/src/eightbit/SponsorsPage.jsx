@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useApi } from '../lib/hooks.js';
-import { img } from '../lib/format.js';
+import { edgeColour, img } from '../lib/format.js';
 import { BtnLink, PageHero, Plate, Steps, Titlebar } from './ui.jsx';
 
 const PERKS = [
@@ -15,10 +15,21 @@ const GROUPS = [
   ['Community & media partners', ['community', 'media', 'partner']],
 ];
 
+// The logo fills its tile. A logo with a coloured background (white, for most) gets a tile of that same colour,
+// read from the logo's edge, so the logo covers the whole box. Others sit on the dark tile.
 function Logo({ s, w = 600 }) {
   const [failed, setFailed] = useState(false);
+  const [fill, setFill] = useState(null);
+  const [plain, setPlain] = useState(!!s.logoBg); // the server wouldn't let us read the pixels: show the logo anyway
   const src = s.logo?.url || s.icon?.url;
-  return src && !failed ? <img referrerPolicy="no-referrer" src={img(src, w)} alt={`${s.name} logo`} loading="lazy" decoding="async" onError={() => setFailed(true)} /> : <b>{s.name}</b>;
+  return (
+    <span className="eb-logo-fill" style={s.logoBg ? { background: s.logoBg } : fill ? { background: fill } : s.logoFill && src && !failed ? { background: '#fff' } : undefined}>
+      {src && !failed
+        ? <img referrerPolicy="no-referrer" crossOrigin={s.logoFill && !plain ? 'anonymous' : undefined} src={img(src, w)} alt={`${s.name} logo`} loading="lazy" decoding="async"
+            onLoad={s.logoFill && !plain ? (e) => edgeColour(e.currentTarget, setFill) : undefined} onError={() => (s.logoFill && !plain ? setPlain(true) : setFailed(true))} />
+        : <b>{s.name}</b>}
+    </span>
+  );
 }
 
 /** Logos slide past in a loop; with no sponsors yet the lane shows open spots instead */

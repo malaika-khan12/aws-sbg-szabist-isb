@@ -48,7 +48,7 @@ router.get('/media/:id', asyncHandler(async (req, res) => {
   const f = await MediaFile.findById(req.params.id).lean();
   if (!f) throw new AppError('Not found', 404);
   // A stored file never changes under its id, so browsers and Vercel's edge can keep it for a year.
-  const headers = { 'Cache-Control': 'public, max-age=31536000, immutable', 'CDN-Cache-Control': 'public, max-age=31536000', 'Cross-Origin-Resource-Policy': 'cross-origin', 'X-Content-Type-Options': 'nosniff' };
+  const headers = { 'Cache-Control': 'public, max-age=31536000, immutable', 'CDN-Cache-Control': 'public, max-age=31536000', 'Cross-Origin-Resource-Policy': 'cross-origin', 'Access-Control-Allow-Origin': '*', 'X-Content-Type-Options': 'nosniff' };
   let body = Buffer.from(f.data.buffer || f.data);
   let type = f.contentType;
   // ?w=300|400|800|1200|1600 returns a smaller WebP copy (images only; SVG and GIF are sent as stored).
